@@ -19,7 +19,7 @@ A personal portfolio website built with **React** and **Vite**, designed around 
 * **System Readout Hero**: A fastfetch-style terminal panel summarising who I am — a nod to my daily-driver Linux setup.
 * **Interactive Terminal**: The readout prompt actually works — try `help`, `whoami`, `cd projects`, `cv`, or `sudo` and see what happens.
 * **Featured Case Study**: A hand-written deep dive into Study Hub (built under the ForthByte org), covering the real-time architecture — WebSockets, Redis presence, and JWT refresh queueing.
-* **GitHub API Integration**: Recent projects are pulled live from the GitHub API — descriptions, languages, stars — and open into full README modals. Works with or without an auth token.
+* **GitHub API Integration**: Recent projects are pulled live from the GitHub API — descriptions, languages, stars — and open into full README modals. No token required — responses are cached per session to stay inside the unauthenticated rate limit.
 * **Project Carousel**: Repos display in a scroll-snap carousel — three per view with arrow controls on desktop, native swipe with a peek of the next card on mobile.
 * **Dynamic Theme Switching**: Toggle between dark and light themes, with your preference saved in local storage and matching favicons per theme (plus an adaptive SVG favicon that follows the browser's colour scheme).
 * **Scrollspy Navigation**: The header highlights whichever section is currently on screen.
@@ -55,23 +55,15 @@ Follow these steps to get a local copy of the project up and running.
     npm install
     ```
 
-3.  **Set up Environment Variables (optional):**
-    The site works without any configuration — GitHub data is fetched unauthenticated. Adding a Personal Access Token raises the API rate limit.
+    No environment variables are needed. GitHub data is fetched unauthenticated on purpose: anything exposed to Vite as `VITE_*` is inlined into the public JS bundle, so a token there would be readable by every visitor. Responses are cached in `sessionStorage` for 10 minutes (`src/lib/github.js`) to stay well inside the 60 requests/hour unauthenticated limit.
 
-    * Create a file named `.env` in the root of your project.
-    * Add your GitHub token to the file in the following format:
-        ```env
-        VITE_GITHUB_TOKEN=your_personal_access_token_here
-        ```
-    > **Note:** The token only needs the `public_repo` scope. For security, never share this file or commit it to your repository. You can follow [GitHub's official guide to create a Personal Access Token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-personal-access-token-classic).
-
-4.  **Start the development server:**
+3.  **Start the development server:**
     ```bash
     npm run dev
     ```
     The application will now be running on `http://localhost:3000`.
 
-5.  **Build for production:**
+4.  **Build for production:**
     ```bash
     npm run build
     ```

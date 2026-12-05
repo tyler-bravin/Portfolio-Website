@@ -13,10 +13,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion'; // For modal animations
 import { FiX, FiGithub } from 'react-icons/fi'; // Feather Icons for close and GitHub buttons
 import './ProjectModal.css'; // Component-specific styles
-
-const GH_HEADERS = import.meta.env.VITE_GITHUB_TOKEN
-    ? { Authorization: `token ${import.meta.env.VITE_GITHUB_TOKEN}` }
-    : {};
+import { githubFetch } from '../lib/github';
 
 
 /**
@@ -43,17 +40,12 @@ const ProjectModal = ({ repo, onClose }) => {
                 setLoading(true);
 
                 // Fetch the README from the GitHub API, requesting it in HTML format.
-                const readmeResponse = await fetch(
+                // Throws on a non-2xx response, so a rate-limit error page
+                // lands in the catch below instead of being rendered as a README.
+                const html = await githubFetch(
                     `https://api.github.com/repos/${repo.owner.login}/${repo.name}/readme`,
-                    {
-                        headers: {
-                            ...GH_HEADERS,
-                            Accept: 'application/vnd.github.v3.html+json',
-                        },
-                    }
+                    { asHtml: true },
                 );
-
-                let html = await readmeResponse.text();
 
                 // Parse with DOMParser so relative image paths aren't fetched
                 // before we've had a chance to correct them.

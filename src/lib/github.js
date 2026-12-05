@@ -1,13 +1,21 @@
 /**
  * @file github.js
- * @description Small wrapper around the public GitHub REST API.
+ * @description Small wrapper for the GitHub REST API calls the site makes.
  *
- * Requests are deliberately unauthenticated. Anything exposed to Vite as a
- * VITE_* variable is inlined into the public JS bundle, so a token here would
- * be readable by every visitor. Instead, successful responses are cached in
- * sessionStorage so repeat views and modal opens don't spend the 60
- * requests/hour unauthenticated limit.
+ * Requests don't go to api.github.com directly. They go to this site's own
+ * /gh/ path, which nginx (deploy/nginx.conf) proxies to GitHub with an hour of
+ * shared caching - and, if GITHUB_TOKEN is set on the server, authentication.
+ * That keeps the token out of the browser entirely (anything exposed to Vite
+ * as VITE_* is inlined into the public JS bundle), and means visitors never
+ * spend GitHub's 60 requests/hour unauthenticated limit themselves.
+ * In development the Vite dev server provides the same /gh/ proxy.
+ *
+ * Responses are also kept in sessionStorage for 10 minutes so reopening a
+ * README modal doesn't refetch it.
  */
+
+const GITHUB_API = 'https://api.github.com/';
+const PROXY_PREFIX = '/gh/';
 
 const CACHE_PREFIX = 'gh-cache:';
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -33,6 +41,13 @@ const writeCache = (key, body) => {
 };
 
 /**
+ * Maps a GitHub API URL (including ones GitHub hands back, like a repo's
+ * languages_url) onto this site's /gh/ proxy.
+ */
+const toProxyUrl = (url) =>
+    url.startsWith(GITHUB_API) ? PROXY_PREFIX + url.slice(GITHUB_API.length) : url;
+
+/**
  * Fetches a GitHub API URL, returning parsed JSON (or text when `asHtml` is set).
  * Throws on a non-2xx response so callers can fall back gracefully.
  *
@@ -44,7 +59,7 @@ export async function githubFetch(url, { asHtml = false } = {}) {
     const cached = readCache(key);
     if (cached !== undefined) return cached;
 
-    const response = await fetch(url, {
+    const response = await fetch(toProxyUrl(url), {
         headers: { Accept: asHtml ? 'application/vnd.github.v3.html+json' : 'application/vnd.github+json' },
     });
     if (!response.ok) {

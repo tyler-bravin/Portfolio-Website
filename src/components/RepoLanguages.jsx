@@ -9,10 +9,7 @@
 
 // --- Imports ---
 import React, { useState, useEffect } from 'react';
-
-const GH_HEADERS = import.meta.env.VITE_GITHUB_TOKEN
-    ? { Authorization: `token ${import.meta.env.VITE_GITHUB_TOKEN}` }
-    : {};
+import { githubFetch } from '../lib/github';
 
 
 /**
@@ -32,10 +29,7 @@ const RepoLanguages = ({ languagesUrl }) => {
         const fetchLanguages = async () => {
             try {
                 // Fetch the languages data from the provided GitHub API URL.
-                const response = await fetch(languagesUrl, {
-                    headers: GH_HEADERS,
-                });
-                const data = await response.json();
+                const data = await githubFetch(languagesUrl);
                 // Get the keys (language names) from the data object and take the top 3.
                 const topLanguages = Object.keys(data).slice(0, 3);
                 setLanguages(topLanguages);

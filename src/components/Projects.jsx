@@ -20,14 +20,8 @@ import "react-responsive-carousel/lib/styles/carousel.min.css"; // Carousel styl
 import { Carousel } from 'react-responsive-carousel'; // A library for image carousels
 import FeaturedProject from './FeaturedProject';
 import { useSnapScroller } from '../hooks/useSnapScroller';
-import './Projects.css';
-
-// Only send an auth header if a token is configured — unauthenticated
-// requests still work within GitHub's rate limits.
-const GH_HEADERS = import.meta.env.VITE_GITHUB_TOKEN
-    ? { Authorization: `token ${import.meta.env.VITE_GITHUB_TOKEN}` }
-    : {};
- // Component-specific styles
+import './Projects.css'; // Component-specific styles
+import { githubFetch } from '../lib/github';
 
 /**
  * The Projects component fetches a list of repositories from GitHub and
@@ -80,10 +74,7 @@ const Projects = () => {
         const fetchReposAndImages = async () => {
             try {
                 // Fetch the user's public repositories, sorted by most recently updated.
-                const repoResponse = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&direction=desc`, {
-                    headers: GH_HEADERS,
-                });
-                const allRepos = await repoResponse.json();
+                const allRepos = await githubFetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&direction=desc`);
 
                 // Forks get their own compact strip. The list endpoint doesn't
                 // include the upstream parent, so fetch each fork's detail —
@@ -93,11 +84,7 @@ const Projects = () => {
                 Promise.all(
                     forkRepos.map(async (repo) => {
                         try {
-                            const detail = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}`, {
-                                headers: GH_HEADERS,
-                            });
-                            if (!detail.ok) return repo;
-                            const full = await detail.json();
+                            const full = await githubFetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}`);
                             return { ...repo, parent: full.parent };
                         } catch {
                             return repo;
@@ -113,15 +100,12 @@ const Projects = () => {
                     reposData.map(async (repo) => {
                         try {
                             // Fetch the README for each repository.
-                            const readmeResponse = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}/readme`, {
-                                headers: {
-                                    ...GH_HEADERS,
-                                    Accept: 'application/vnd.github.v3.html+json',
-                                },
-                            });
-                            // If fetching the README fails, return an empty image array.
-                            if (!readmeResponse.ok) return { ...repo, imageUrls: [] };
-                            const readmeHtml = await readmeResponse.text();
+                            // Throws if the README can't be fetched - caught below,
+                            // falling back to an empty image array.
+                            const readmeHtml = await githubFetch(
+                                `https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}/readme`,
+                                { asHtml: true },
+                            );
 
                             // Parse with DOMParser: unlike innerHTML on a div, this
                             // does NOT eagerly fetch images with relative (broken) paths.

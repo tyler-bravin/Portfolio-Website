@@ -19,7 +19,7 @@ A personal portfolio website built with **React** and **Vite**, designed around 
 * **System Readout Hero**: A fastfetch-style terminal panel summarising who I am — a nod to my daily-driver Linux setup.
 * **Interactive Terminal**: The readout prompt actually works — try `help`, `whoami`, `cd projects`, `cv`, or `sudo` and see what happens.
 * **Featured Case Study**: A hand-written deep dive into Study Hub (built under the ForthByte org), covering the real-time architecture — WebSockets, Redis presence, and JWT refresh queueing.
-* **GitHub API Integration**: Recent projects are pulled live from the GitHub API — descriptions, languages, stars — and open into full README modals. No token required — responses are cached per session to stay inside the unauthenticated rate limit.
+* **GitHub API Integration**: Recent projects are pulled live from the GitHub API — descriptions, languages, stars — and open into full README modals. Requests go through a cached nginx proxy on the site's own domain, so the optional GitHub token stays on the server and visitors never hit GitHub's rate limit.
 * **Project Carousel**: Repos display in a scroll-snap carousel — three per view with arrow controls on desktop, native swipe with a peek of the next card on mobile.
 * **Dynamic Theme Switching**: Toggle between dark and light themes, with your preference saved in local storage and matching favicons per theme (plus an adaptive SVG favicon that follows the browser's colour scheme).
 * **Scrollspy Navigation**: The header highlights whichever section is currently on screen.
@@ -32,6 +32,7 @@ A personal portfolio website built with **React** and **Vite**, designed around 
 ### 💻 Technologies Used
 * **Frontend**: React.js, HTML5, CSS3, JavaScript
 * **Build Tooling**: Vite
+* **Deployment**: Docker (multi-stage build), nginx (static hosting, cached GitHub API proxy, security headers), Coolify
 * **Styling & Theming**: CSS Custom Properties (Variables), Responsive CSS, scroll-snap
 * **Animation**: `framer-motion`
 * **Icons**: `react-icons`
@@ -55,7 +56,7 @@ Follow these steps to get a local copy of the project up and running.
     npm install
     ```
 
-    No environment variables are needed. GitHub data is fetched unauthenticated on purpose: anything exposed to Vite as `VITE_*` is inlined into the public JS bundle, so a token there would be readable by every visitor. Responses are cached in `sessionStorage` for 10 minutes (`src/lib/github.js`) to stay well inside the 60 requests/hour unauthenticated limit.
+    No environment variables are needed. Optionally, put `GITHUB_TOKEN=...` in a `.env` file to raise GitHub's rate limit while developing — the Vite dev server's `/gh` proxy reads it in Node, and it never ends up in the client bundle. (Don't name it `VITE_GITHUB_TOKEN`: anything prefixed `VITE_` is inlined into the public JavaScript.)
 
 3.  **Start the development server:**
     ```bash
@@ -68,6 +69,25 @@ Follow these steps to get a local copy of the project up and running.
     npm run build
     ```
     The optimised output is written to `dist/`, and `npm run preview` serves it locally.
+
+5.  **Or run the production container:**
+    ```bash
+    docker build -t portfolio .
+    docker run -p 8080:80 -e GITHUB_TOKEN=... portfolio
+    ```
+    The site is on `http://localhost:8080`. `GITHUB_TOKEN` is optional.
+
+---
+
+### 🔒 How the GitHub data is fetched
+
+The browser never calls `api.github.com` directly. `src/lib/github.js` requests `/gh/...` on the site's own domain, and nginx (`deploy/nginx.conf`) proxies that to GitHub:
+
+* **Shared cache**: each response is cached for an hour, so the server makes a couple of dozen GitHub requests an hour however many people visit. If GitHub is down or rate-limiting, nginx keeps serving the last good copy.
+* **Server-side token**: if the container has a `GITHUB_TOKEN` runtime variable, `deploy/40-github-auth.sh` turns it into the proxy's `Authorization` header at startup. It only exists in a root-only nginx file — never in the JavaScript sent to visitors.
+* **Not an open proxy**: only `GET`s for this account's repo list, repos, READMEs and languages are forwarded; query strings are dropped so they can't bypass the cache, and each visitor IP is rate-limited.
+
+`deploy/security-headers.conf` adds a strict Content-Security-Policy (`connect-src 'self'`, since all API traffic goes through the proxy) plus frame, referrer and permissions policies.
 
 ---
 

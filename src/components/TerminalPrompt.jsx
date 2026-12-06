@@ -48,10 +48,10 @@ const TerminalPrompt = () => {
             case 'whoami':
                 return ['Tyler Bravin — graduate software engineer, Falkirk, Scotland.'];
             case 'ls':
-                return ['about/  projects/  experience/  contact/'];
+                return ['about/  projects/  experience/  infrastructure/  contact/'];
             case 'cd': {
                 const target = (args[0] || '').replace(/\/$/, '');
-                const sections = ['about', 'projects', 'experience', 'contact', 'hero'];
+                const sections = ['about', 'projects', 'experience', 'infrastructure', 'contact', 'hero'];
                 if (sections.includes(target)) {
                     document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
                     return [`moved to ~/${target}`];

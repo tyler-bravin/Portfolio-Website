@@ -1,0 +1,99 @@
+/**
+ * error.css — 404 / 5xx pages. Same tokens and fonts as the site.
+ */
+
+@import '../index.css';
+
+.err {
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 48px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.err h1 {
+    font-size: clamp(36px, 7vw, 56px);
+    font-weight: 900;
+    font-stretch: 118%;
+    letter-spacing: -0.03em;
+    margin-bottom: 32px;
+}
+
+/* Terminal panel, matching the hero's readout */
+.err-term {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.6);
+}
+
+.err-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+}
+
+.err-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--line-strong);
+}
+
+.err-dot:last-of-type {
+    background: var(--accent);
+}
+
+.err-title {
+    margin-left: 8px;
+    font-size: 12.5px;
+    color: var(--faint);
+}
+
+.err-body {
+    padding: 16px 18px;
+    color: var(--ink);
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.err-ps1 {
+    color: var(--accent);
+}
+
+.err-out {
+    color: var(--muted);
+}
+
+.err-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    vertical-align: -2px;
+    background: var(--accent);
+    animation: err-blink 1.1s steps(1) infinite;
+}
+
+@keyframes err-blink {
+    50% { opacity: 0; }
+}
+
+.err-text {
+    margin: 28px 0 20px;
+}
+
+.err-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}

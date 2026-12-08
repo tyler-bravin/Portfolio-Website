@@ -11,7 +11,16 @@
  * =================================================================================
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap');
+/* Fonts are self-hosted (Fontsource packages, bundled by Vite): no requests
+   to Google, nothing render-blocking from another origin, and the CSP only
+   needs 'self'. Each file carries a unicode-range, so browsers download just
+   the scripts they need (normally Latin only). */
+@import '@fontsource-variable/archivo/wdth.css';           /* width 62–125%, weight 100–900 */
+@import '@fontsource-variable/jetbrains-mono/index.css';   /* weight 100–800 */
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/700.css';
 
 /* --- Tokens: dark theme (default) ---
    Every text colour here (ink, muted, faint, accent) is at least 5:1 against
@@ -29,9 +38,9 @@
     --accent-ink: #0e0e11;   /* text placed on accent fills */
     --ok: #95e6cb;           /* status/online green, used sparingly */
 
-    --font-display: 'Archivo', sans-serif;
+    --font-display: 'Archivo Variable', 'Archivo', sans-serif;
     --font-body: 'IBM Plex Sans', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
 
     --header-h: 60px;
     --radius: 6px;
@@ -131,16 +140,6 @@ section {
     font-stretch: 112%;
     letter-spacing: -0.02em;
     margin-bottom: 40px;
-}
-
-@media (max-width: 768px) {
-    section {
-        padding: 72px 0;
-    }
-
-    .section-title {
-        margin-bottom: 30px;
-    }
 }
 
 @media (max-width: 768px) {

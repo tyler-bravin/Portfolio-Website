@@ -59,7 +59,9 @@ const Header = ({ theme, toggleTheme }) => {
             <button
                 className="logo"
                 onClick={() => scrollTo('hero')}
-                aria-label="Back to top"
+                // Starts with the visible text, so voice control ("click
+                // tyler at bravin") matches it.
+                aria-label="tyler@bravin:~$, back to top"
             >
                 <span className="logo-user">tyler</span>
                 <span className="logo-at">@</span>

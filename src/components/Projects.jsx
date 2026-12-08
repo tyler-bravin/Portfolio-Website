@@ -13,7 +13,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion'; // For scroll-triggered animations
 import { DiGitMerge } from 'react-icons/di'; // Icon for forks
 import { AiFillStar } from 'react-icons/ai'; // Icon for stars
-import { FiChevronLeft, FiChevronRight } from 'react-icons/fi'; // Scroller controls
+import { FiChevronLeft, FiChevronRight, FiGithub } from 'react-icons/fi'; // Scroller controls, fallback link
 import RepoLanguages from './RepoLanguages'; // A component to show repo languages
 import ProjectModal from './ProjectModal'; // The modal for detailed project views
 import "react-responsive-carousel/lib/styles/carousel.min.css"; // Carousel styles
@@ -37,6 +37,8 @@ const Projects = () => {
     const forksScroller = useSnapScroller();
     // State to track if the data is currently being loaded.
     const [loading, setLoading] = useState(true);
+    // True if the repo list couldn't be fetched (GitHub down or rate-limiting).
+    const [failed, setFailed] = useState(false);
     // State to store the currently selected repository to display in the modal.
     const [selectedRepo, setSelectedRepo] = useState(null);
     // Ref + edge state for the horizontal card scroller.
@@ -139,6 +141,7 @@ const Projects = () => {
                 setRepos(reposWithImages);
             } catch (error) {
                 console.error("Error fetching GitHub repos:", error);
+                setFailed(true);
             } finally {
                 // Set loading to false once all data is fetched or an error occurs.
                 setLoading(false);
@@ -163,74 +166,92 @@ const Projects = () => {
                 <span className="section-eyebrow">{'// projects'}</span>
                 <h2 className="section-title">Recent work</h2>
                 <FeaturedProject />
-                <div className="projects-toolbar">
-                    <p className="projects-subtitle">More from GitHub — pulled live, click a card for the full README.</p>
-                    <div className="scroller-controls" aria-hidden={repos.length < 2}>
-                        <button
-                            className="scroller-btn"
-                            onClick={() => scrollByCard(-1)}
-                            disabled={atStart}
-                            aria-label="Previous projects"
-                        >
-                            <FiChevronLeft />
-                        </button>
-                        <button
-                            className="scroller-btn"
-                            onClick={() => scrollByCard(1)}
-                            disabled={atEnd}
-                            aria-label="Next projects"
-                        >
-                            <FiChevronRight />
-                        </button>
+                {repos.length === 0 ? (
+                    // Nothing came back: say so, instead of an empty carousel
+                    // under "click a card".
+                    <div className="projects-fallback">
+                        <p>
+                            {failed
+                                ? "GitHub isn't answering right now, so the live repo list can't load."
+                                : 'No public repositories to show yet.'}
+                        </p>
+                        <a className="button button-ghost" href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noopener noreferrer">
+                            <FiGithub aria-hidden="true" /> Browse them on GitHub
+                        </a>
                     </div>
-                </div>
-                {/* Horizontal scroll-snap carousel: swipe on touch, arrows on desktop. */}
-                <div className="projects-grid" ref={scrollerRef} onScroll={updateEdges}>
-                    {/* Map through the fetched repositories to create a card for each. */}
-                    {repos.map((repo, index) => (
-                        <motion.div
-                            key={repo.id}
-                            className="project-card"
-                            onClick={() => setSelectedRepo(repo)} // Set the repo for the modal on click.
-                            // Framer Motion properties for a staggered animation on scroll.
-                            initial={{ opacity: 0, y: 50 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: index * 0.1 }}
-                        >
-                            {/* Conditional rendering for the image section of the card. */}
-                            {repo.imageUrls && repo.imageUrls.length > 0 ? (
-                                // A carousel for projects with images.
-                                <div onClick={(e) => e.stopPropagation()}>
-                                    <Carousel showThumbs={false} showStatus={false} infiniteLoop autoPlay swipeable={false} emulateTouch={false}>
-                                        {repo.imageUrls.map((url, i) => (
-                                            <div key={i}>
-                                                <img src={url} alt={`${repo.name} preview ${i + 1}`} className="project-image" />
-                                            </div>
-                                        ))}
-                                    </Carousel>
-                                </div>
-                            ) : (
-                                // A placeholder div for projects without images.
-                                <div className="project-image-placeholder">
-                                    <span>{repo.name}</span>
-                                </div>
-                            )}
-
-                            {/* The content area of the project card. */}
-                            <div className="project-content">
-                                <h3>{repo.name}</h3>
-                                <p>{repo.description || "No description provided."}</p>
-                                <RepoLanguages languagesUrl={repo.languages_url} />
-                                {/* GitHub stats for stars and forks. */}
-                                <div className="project-stats">
-                                    <span className="stat-item"><AiFillStar /> {repo.stargazers_count}</span>
-                                    <span className="stat-item"><DiGitMerge /> {repo.forks_count}</span>
-                                </div>
+                ) : (
+                    <>
+                        <div className="projects-toolbar">
+                            <p className="projects-subtitle">More from GitHub — pulled live, click a card for the full README.</p>
+                            <div className="scroller-controls" aria-hidden={repos.length < 2}>
+                                <button
+                                    className="scroller-btn"
+                                    onClick={() => scrollByCard(-1)}
+                                    disabled={atStart}
+                                    aria-label="Previous projects"
+                                >
+                                    <FiChevronLeft />
+                                </button>
+                                <button
+                                    className="scroller-btn"
+                                    onClick={() => scrollByCard(1)}
+                                    disabled={atEnd}
+                                    aria-label="Next projects"
+                                >
+                                    <FiChevronRight />
+                                </button>
                             </div>
-                        </motion.div>
-                    ))}
-                </div>
+                        </div>
+                        {/* Horizontal scroll-snap carousel: swipe on touch, arrows on desktop. */}
+                        <div className="projects-grid" ref={scrollerRef} onScroll={updateEdges}>
+                            {/* Map through the fetched repositories to create a card for each. */}
+                            {repos.map((repo, index) => (
+                                <motion.div
+                                    key={repo.id}
+                                    className="project-card"
+                                    onClick={() => setSelectedRepo(repo)} // Set the repo for the modal on click.
+                                    // Framer Motion properties for a staggered animation on scroll.
+                                    initial={{ opacity: 0, y: 50 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                                >
+                                    {/* Conditional rendering for the image section of the card. */}
+                                    {repo.imageUrls && repo.imageUrls.length > 0 ? (
+                                        // A carousel for projects with images.
+                                        <div onClick={(e) => e.stopPropagation()}>
+                                            <Carousel showThumbs={false} showStatus={false} infiniteLoop autoPlay swipeable={false} emulateTouch={false}>
+                                                {repo.imageUrls.map((url, i) => (
+                                                    <div key={i}>
+                                                        <img src={url} alt={`${repo.name} preview ${i + 1}`} className="project-image" />
+                                                    </div>
+                                                ))}
+                                            </Carousel>
+                                        </div>
+                                    ) : (
+                                        // A placeholder div for projects without images.
+                                        <div className="project-image-placeholder">
+                                            <span>{repo.name}</span>
+                                        </div>
+                                    )}
+
+                                    {/* The content area of the project card. */}
+                                    <div className="project-content">
+                                        <h3>{repo.name}</h3>
+                                        <p>{repo.description || "No description provided."}</p>
+                                        <RepoLanguages languagesUrl={repo.languages_url} />
+                                        {/* GitHub stats for stars and forks. */}
+                                        <div className="project-stats">
+                                            <span className="stat-item"><AiFillStar /> {repo.stargazers_count}</span>
+                                            <span className="stat-item"><DiGitMerge /> {repo.forks_count}</span>
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
+
+                    </>
+                )}
 
                 {/* --- Forks: other people's code I've tinkered with --- */}
                 {forks.length > 0 && (

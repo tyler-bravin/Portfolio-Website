@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e0e11" />
+    <meta name="robots" content="noindex" />
+    <script src="/theme-init.js"></script>
+    <title>404 — Tyler Bravin</title>
+    <link rel="stylesheet" href="/src/errors/error.css" />
+</head>
+<body>
+<main class="err">
+    <span class="section-eyebrow">// 404 · page not found</span>
+    <h1>Nothing here.</h1>
+
+    <div class="err-term" role="img" aria-label="A terminal showing that this path doesn't exist">
+        <div class="err-titlebar" aria-hidden="true">
+            <span class="err-dot"></span><span class="err-dot"></span><span class="err-dot"></span>
+            <span class="err-title">tyler@bravin: ~</span>
+        </div>
+        <div class="err-body" aria-hidden="true">
+            <p><span class="err-ps1">tyler@bravin:~$</span> cd <span data-path>this-page</span></p>
+            <p class="err-out">bash: cd: <span data-path>this-page</span>: No such file or directory</p>
+            <p><span class="err-ps1">tyler@bravin:~$</span> <span class="err-cursor"></span></p>
+        </div>
+    </div>
+
+    <p class="err-text">The page you asked for doesn't exist, or it moved.</p>
+    <div class="err-actions">
+        <a class="button button-solid" href="/">cd ~</a>
+        <a class="button button-ghost" href="/cv">view cv</a>
+    </div>
+</main>
+<script type="module" src="/src/errors/error.js"></script>
+</body>
+</html>

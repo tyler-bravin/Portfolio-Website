@@ -8,7 +8,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FiDownload, FiGithub } from 'react-icons/fi';
+import { FiFileText, FiGithub } from 'react-icons/fi';
 import TerminalPrompt from './TerminalPrompt';
 import './Hero.css';
 
@@ -55,8 +55,9 @@ const Hero = () => {
                         FastAPI. Looking for a graduate software engineering role.
                     </motion.p>
                     <motion.div className="hero-buttons" {...fadeUp(0.45)}>
-                        <a href="/downloads/Tyler-Bravin-CV.pdf" className="button button-solid" download>
-                            <FiDownload /> Download CV
+                        {/* /cv opens the version matching the current theme. */}
+                        <a href="/cv" className="button button-solid">
+                            <FiFileText /> Preview CV
                         </a>
                         <a href="https://github.com/tyler-bravin" className="button button-ghost" target="_blank" rel="noopener noreferrer">
                             <FiGithub /> GitHub

@@ -28,7 +28,13 @@ const ThemeSwitcher = ({ theme, toggleTheme }) => {
          * The button element with a class for styling and an `onClick` handler
          * that triggers the theme change.
          */
-        <button className="theme-switcher" onClick={toggleTheme}>
+        <button
+            type="button"
+            className="theme-switcher"
+            onClick={toggleTheme}
+            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            title={theme === 'light' ? 'Dark theme' : 'Light theme'}
+        >
             {/*
              * Conditional rendering: if the theme is 'light', display the moon icon;
              * otherwise, display the sun icon.

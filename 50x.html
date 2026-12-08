@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e0e11" />
+    <meta name="robots" content="noindex" />
+    <script src="/theme-init.js"></script>
+    <title>Server error — Tyler Bravin</title>
+    <link rel="stylesheet" href="/src/errors/error.css" />
+</head>
+<body>
+<main class="err">
+    <span class="section-eyebrow">// 5xx · server error</span>
+    <h1>Something broke.</h1>
+
+    <div class="err-term" role="img" aria-label="A terminal showing that the server hit an error">
+        <div class="err-titlebar" aria-hidden="true">
+            <span class="err-dot"></span><span class="err-dot"></span><span class="err-dot"></span>
+            <span class="err-title">tyler@bravin: ~</span>
+        </div>
+        <div class="err-body" aria-hidden="true">
+            <p><span class="err-ps1">tyler@bravin:~$</span> systemctl status site</p>
+            <p class="err-out">● site.service: failed (Result: exit-code)</p>
+            <p><span class="err-ps1">tyler@bravin:~$</span> <span class="err-cursor"></span></p>
+        </div>
+    </div>
+
+    <p class="err-text">That's on my end, not yours. Try again in a minute.</p>
+    <div class="err-actions">
+        <a class="button button-solid" href="/">cd ~</a>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,394 @@
+/**
+ * CvPage.css — the /cv viewer page
+ */
+
+.cv-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Top bar: prompt-style back link + theme toggle --- */
+.cv-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+}
+
+.cv-back {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.cv-back svg {
+    color: var(--faint);
+    margin-right: 10px;
+    transition: transform 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.cv-back:hover svg {
+    color: var(--accent);
+    transform: translateX(-3px);
+}
+
+.cv-back .logo-user { color: var(--accent); }
+.cv-back .logo-at,
+.cv-back .logo-path { color: var(--faint); }
+.cv-back .logo-host { color: var(--ink); }
+
+/* --- Main column --- */
+.cv-main {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 24px 0;
+}
+
+.cv-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.cv-heading .section-eyebrow {
+    margin-bottom: 8px;
+}
+
+.cv-heading h1 {
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+}
+
+.cv-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.cv-controls .button {
+    padding: 10px 16px;
+    font-size: 13px;
+}
+
+/* Segmented light | dark switch */
+.cv-switch {
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.cv-switch button {
+    background: none;
+    border: none;
+    border-radius: 4px;
+    padding: 7px 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    transition: color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.cv-switch button:hover {
+    color: var(--ink);
+}
+
+.cv-switch button.is-active {
+    background: var(--surface-2);
+    color: var(--accent);
+}
+
+.cv-switch button.is-active::before {
+    content: '> ';
+}
+
+.cv-subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0 22px;
+}
+
+.cv-note {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--faint);
+}
+
+.cv-inline-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Zoom: - fit + */
+.cv-zoom {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.cv-zoom button {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    height: 32px;
+    padding: 0 8px;
+    background: none;
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    transition: color 0.2s var(--ease);
+}
+
+.cv-zoom button:hover:not(:disabled) {
+    color: var(--accent);
+}
+
+.cv-zoom button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.cv-zoom .cv-zoom-level {
+    min-width: 58px;
+    border-inline: 1px solid var(--line);
+    border-radius: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Contact buttons: phones only (see the small-screen rules below). */
+.cv-contact {
+    display: none;
+}
+
+/* Zero-height element spanning the column; "fit" matches its width. */
+.cv-fit-probe {
+    width: 100%;
+    height: 0;
+}
+
+/* --- Viewer: full window width, scrolls sideways when zoomed in --- */
+.cv-viewer {
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* One-finger scrolling stays native; two-finger pinch zooms the CV
+       (see useZoom) instead of the whole page. */
+    touch-action: pan-x pan-y;
+}
+
+/* Grows with the page so sideways scrolling reaches both edges; centres the
+   page when it's narrower than the window (which lines it up with the
+   column at "fit"). */
+.cv-desk {
+    display: flex;
+    justify-content: center;
+    width: max-content;
+    min-width: 100%;
+    padding: 0 24px 72px;
+}
+
+.cv-sheet {
+    position: relative;
+    flex-shrink: 0;
+}
+
+/* --- The page itself (PdfPage) --- */
+.pdf-frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.7);
+}
+
+.pdf-layers,
+.pdf-links {
+    position: absolute;
+    inset: 0;
+}
+
+.pdf-layers canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Mid-zoom the canvas is stretched; the text layer catches up on re-render. */
+.pdf-stale .textLayer {
+    visibility: hidden;
+}
+
+.pdf-links {
+    z-index: 2;
+    pointer-events: none;
+}
+
+.pdf-links a {
+    position: absolute;
+    pointer-events: auto;
+    border-radius: 2px;
+    transition: background 0.15s var(--ease);
+}
+
+.pdf-links a:hover {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.pdf-message {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    padding: 24px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.pdf-loading .pdf-message {
+    animation: cv-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes cv-pulse {
+    50% { opacity: 0.4; }
+}
+
+/* --- pdf.js text layer (transparent, selectable text over the canvas) ---
+   Trimmed from pdfjs-dist/web/pdf_viewer.css. */
+.pdf-frame .textLayer {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    opacity: 1;
+    line-height: 1;
+    text-align: initial;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-size-adjust: none;
+    -webkit-text-size-adjust: none;
+    forced-color-adjust: none;
+    transform-origin: 0 0;
+    z-index: 1;
+    --min-font-size: 1;
+    --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+    --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.pdf-frame .textLayer span,
+.pdf-frame .textLayer br {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+    user-select: text;
+}
+
+.pdf-frame .textLayer > :not(.markedContent),
+.pdf-frame .textLayer .markedContent span:not(.markedContent) {
+    z-index: 1;
+    --font-height: 0;
+    font-size: calc(var(--text-scale-factor) * var(--font-height));
+    --scale-x: 1;
+    --rotate: 0deg;
+    transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.pdf-frame .textLayer .markedContent {
+    display: contents;
+}
+
+.pdf-frame .textLayer ::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+    color: transparent;
+}
+
+.pdf-frame .textLayer .endOfContent {
+    display: block;
+    position: absolute;
+    inset: 100% 0 0;
+    z-index: 0;
+    cursor: default;
+    user-select: none;
+}
+
+/* --- Small screens --- */
+@media (max-width: 640px) {
+    .cv-bar {
+        padding: 0 16px;
+    }
+
+    .cv-main {
+        padding: 28px 12px 0;
+    }
+
+    .cv-desk {
+        padding: 0 12px 48px;
+    }
+
+    .cv-toolbar {
+        align-items: flex-start;
+    }
+
+    .cv-controls {
+        width: 100%;
+    }
+
+    .cv-controls .button {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .cv-switch {
+        width: 100%;
+    }
+
+    .cv-switch button {
+        flex: 1;
+    }
+
+    .cv-contact {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .cv-contact .button {
+        justify-content: center;
+        padding: 11px 12px;
+        font-size: 13px;
+    }
+}

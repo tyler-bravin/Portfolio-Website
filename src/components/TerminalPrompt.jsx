@@ -18,7 +18,7 @@ const HELP = [
     '  ls         list site sections',
     '  cd <dir>   jump to a section (e.g. cd projects)',
     '  stack      what i build with',
-    '  cv         download my cv',
+    '  cv         open my cv',
     '  contact    email me',
     '  clear      clear the terminal',
 ];
@@ -60,15 +60,9 @@ const TerminalPrompt = () => {
             }
             case 'stack':
                 return ['React · TypeScript · Java · Python · FastAPI · PostgreSQL · Redis'];
-            case 'cv': {
-                const a = document.createElement('a');
-                a.href = '/downloads/Tyler-Bravin-CV.pdf';
-                a.download = '';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                return ['fetching Tyler-Bravin-CV.pdf ... done.'];
-            }
+            case 'cv':
+                window.location.href = '/cv';
+                return ['opening ~/cv ...'];
             case 'contact':
                 window.location.href = 'mailto:tylerbravin02@gmail.com';
                 return ['opening mail client — or reach me at tylerbravin02@gmail.com'];

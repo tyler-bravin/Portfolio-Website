@@ -11,9 +11,20 @@
  * =================================================================================
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap');
+/* Fonts are self-hosted (Fontsource packages, bundled by Vite): no requests
+   to Google, nothing render-blocking from another origin, and the CSP only
+   needs 'self'. Each file carries a unicode-range, so browsers download just
+   the scripts they need (normally Latin only). */
+@import '@fontsource-variable/archivo/wdth.css';           /* width 62–125%, weight 100–900 */
+@import '@fontsource-variable/jetbrains-mono/index.css';   /* weight 100–800 */
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/700.css';
 
-/* --- Tokens: dark theme (default) --- */
+/* --- Tokens: dark theme (default) ---
+   Every text colour here (ink, muted, faint, accent) is at least 5:1 against
+   bg, surface and surface-2. Check contrast before changing one. */
 :root {
     --bg: #0e0e11;
     --surface: #16161b;
@@ -21,15 +32,15 @@
     --line: #26262e;
     --line-strong: #34343e;
     --ink: #edebe6;
-    --muted: #8d8b94;
-    --faint: #5c5a63;
+    --muted: #aaa8b0;
+    --faint: #8f8d97;
     --accent: #ffb454;
     --accent-ink: #0e0e11;   /* text placed on accent fills */
     --ok: #95e6cb;           /* status/online green, used sparingly */
 
-    --font-display: 'Archivo', sans-serif;
+    --font-display: 'Archivo Variable', 'Archivo', sans-serif;
     --font-body: 'IBM Plex Sans', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
 
     --header-h: 60px;
     --radius: 6px;
@@ -44,9 +55,9 @@
     --line: #e2e0d8;
     --line-strong: #cfcdc4;
     --ink: #1a1a1e;
-    --muted: #63616a;
-    --faint: #96949c;
-    --accent: #c37000;
+    --muted: #4f4d56;
+    --faint: #64626b;
+    --accent: #945400;
     --accent-ink: #fffdf8;
     --ok: #157f5f;
 }
@@ -137,18 +148,46 @@ section {
     }
 
     .section-title {
-        margin-bottom: 30px;
+        margin-bottom: 28px;
     }
 }
 
-@media (max-width: 768px) {
-    section {
-        padding: 72px 0;
-    }
+/* --- Buttons (shared site-wide) --- */
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 13px 22px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    transition: transform 0.2s var(--ease), background 0.2s var(--ease),
+        border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
 
-    .section-title {
-        margin-bottom: 28px;
-    }
+.button:hover {
+    transform: translateY(-2px);
+}
+
+.button-solid {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.button-solid:hover {
+    background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+}
+
+.button-ghost {
+    border-color: var(--line-strong);
+    color: var(--ink);
+}
+
+.button-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 /* --- Scrollbar --- */

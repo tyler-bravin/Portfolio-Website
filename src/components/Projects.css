@@ -130,7 +130,7 @@
 .project-image-placeholder span {
     font-family: var(--font-mono);
     font-size: 14px;
-    color: var(--faint);
+    color: var(--muted); /* faint drops under 5:1 on the tinted gradient */
 }
 
 .project-image-placeholder span::before {
@@ -377,4 +377,20 @@
     .fork-card {
         flex-basis: 75%;
     }
+}
+
+/* --- Shown when the repo list can't be fetched --- */
+.projects-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+    padding: 20px 22px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
 }

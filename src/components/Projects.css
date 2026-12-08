@@ -130,7 +130,7 @@
 .project-image-placeholder span {
     font-family: var(--font-mono);
     font-size: 14px;
-    color: var(--faint);
+    color: var(--muted); /* faint drops under 5:1 on the tinted gradient */
 }
 
 .project-image-placeholder span::before {

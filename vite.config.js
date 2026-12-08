@@ -21,6 +21,20 @@ export default defineConfig(({ mode }) => {
 
     return {
         plugins: [react()],
+        // Two pages: the site, and the CV viewer. nginx serves cv.html at /cv
+        // (try_files $uri.html), and Vite's dev server does the same.
+        build: {
+            rollupOptions: {
+                input: {
+                    main: 'index.html',
+                    cv: 'cv.html',
+                },
+            },
+        },
+        // pdf.js runs its worker as an ES module.
+        worker: {
+            format: 'es',
+        },
         server: {
             port: 3000,
             open: true,

@@ -332,6 +332,7 @@ export const CASE_STUDIES = {
                             'Check the problem is hard enough before running the full experiment. A quick run of random search at 5, 20 and 50 turbines would have shown where the algorithms start to separate.',
                             'Use more seeds and test for significance. Ten seeds is enough to describe the results, not to prove that two close strategies differ.',
                             'Tune each operator’s settings, rather than fixing one set for all of them, so the comparison is fair to each.',
+                            'Plot the layouts, not just the scores. A picture of where each method put the turbines would show whether near-identical scores came from near-identical layouts.',
                         ],
                     },
                     { p: 'What did work was the harness. Because everything was seeded and logged, I could see exactly how close the methods were rather than guessing from one lucky run. It also caught a bug: an early validation run had the farm set to 800 m wide by mistake.' },

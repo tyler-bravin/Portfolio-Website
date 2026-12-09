@@ -43,6 +43,10 @@
     --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
 
     --header-h: 60px;
+    /* Side padding of the content column, and the space above a subpage's
+       heading (/infra, /cv). Shared so every page lines up. */
+    --page-gutter: 40px;
+    --page-head-top: 64px;
     --radius: 6px;
     --ease: cubic-bezier(0.25, 0.6, 0.3, 1);
 }
@@ -143,6 +147,11 @@ section {
 }
 
 @media (max-width: 768px) {
+    :root {
+        --page-gutter: 24px;
+        --page-head-top: 40px;
+    }
+
     section {
         padding: 72px 0;
     }
@@ -218,4 +227,20 @@ section {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --page-gutter: 18px;
+    }
+}
+
+/* "Where next" links at the foot of a subpage (/infra, /notes). The section
+   above ends with a border, which separates the two. */
+.page-next {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 40px 0 72px;
 }

@@ -14,18 +14,6 @@ main {
     width: 100%;
     max-width: 1080px;
     margin: 0 auto;
-    padding: var(--header-h) 40px 0;
+    padding: var(--header-h) var(--page-gutter) 0;
     flex: 1;
-}
-
-@media (max-width: 768px) {
-    main {
-        padding: var(--header-h) 24px 0;
-    }
-}
-
-@media (max-width: 480px) {
-    main {
-        padding: var(--header-h) 18px 0;
-    }
 }

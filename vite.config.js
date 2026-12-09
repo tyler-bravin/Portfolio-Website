@@ -50,6 +50,9 @@ export default defineConfig(({ mode }) => {
 
     return {
         plugins: [react(), stripTrailingSlash()],
+        // Several real pages, not one app: an unknown URL is a 404 in dev and
+        // preview too (as with nginx), instead of the home page with a 200.
+        appType: 'mpa',
         // Pages: the site, the CV viewer (nginx serves cv.html at /cv via
         // try_files $uri.html, and Vite's dev server does the same), and the
         // error pages nginx shows for 404 and 5xx.

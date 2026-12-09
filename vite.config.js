@@ -29,6 +29,7 @@ export default defineConfig(({ mode }) => {
                 input: {
                     main: 'index.html',
                     cv: 'cv.html',
+                    infra: 'infra.html',
                     notFound: '404.html',
                     serverError: '50x.html',
                 },

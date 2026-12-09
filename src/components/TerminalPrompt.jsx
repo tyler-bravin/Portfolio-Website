@@ -51,7 +51,12 @@ const TerminalPrompt = () => {
                 return ['about/  projects/  experience/  infrastructure/  contact/'];
             case 'cd': {
                 const target = (args[0] || '').replace(/\/$/, '');
-                const sections = ['about', 'projects', 'experience', 'infrastructure', 'contact', 'hero'];
+                // Infrastructure has its own page now; the home page keeps a teaser.
+                if (target === 'infrastructure' || target === 'infra') {
+                    window.location.href = '/infra';
+                    return ['opening ~/infrastructure ...'];
+                }
+                const sections = ['about', 'projects', 'experience', 'contact', 'hero'];
                 if (sections.includes(target)) {
                     document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
                     return [`moved to ~/${target}`];

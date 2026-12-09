@@ -12,6 +12,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useDevicePixelRatio } from '../hooks/useDevicePixelRatio';
 
 // PDF points are 1/72 inch; CSS pixels are 1/96 inch.
 export const PX_PER_PT = 96 / 72;
@@ -29,6 +30,7 @@ const clamp = (z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
  * @param {{width: number, height: number}} args.pageSize Page size in PDF points.
  */
 export const useZoom = ({ viewerRef, fitRef, sheetRef, pageSize }) => {
+    const dpr = useDevicePixelRatio();
     const [mode, setMode] = useState('fit'); // fit | custom
     const [custom, setCustom] = useState(1);
     const [fitWidthPx, setFitWidthPx] = useState(0);
@@ -53,8 +55,11 @@ export const useZoom = ({ viewerRef, fitRef, sheetRef, pageSize }) => {
     const anchorRef = useRef(null);
 
     // Remember where the focus point sits on the page, as a fraction of it.
-    // fx/fy are viewport coordinates; the default is the middle of the
-    // visible part of the page.
+    // fx/fy are viewport coordinates (the cursor, for pinch and ctrl+wheel).
+    // Buttons and keys pass none: then it's the top edge of the visible part
+    // of the page, centred sideways. So with the top of the page on screen
+    // the window doesn't scroll at all (the page grows downwards, away from
+    // the controls), and further down the line you were reading stays put.
     const captureAnchor = useCallback(
         (fx, fy) => {
             const sheet = sheetRef.current;
@@ -63,9 +68,9 @@ export const useZoom = ({ viewerRef, fitRef, sheetRef, pageSize }) => {
             if (fx == null) {
                 const v = viewerRef.current.getBoundingClientRect();
                 fx = v.left + v.width / 2;
-                const top = Math.max(r.top, 0);
-                const bottom = Math.min(r.bottom, window.innerHeight);
-                fy = (top + bottom) / 2;
+                // Below the site's fixed header, which covers the top strip.
+                const headerBottom = document.querySelector('.header')?.getBoundingClientRect().bottom ?? 0;
+                fy = Math.max(r.top, headerBottom);
             }
             anchorRef.current = { fx, fy, px: (fx - r.left) / r.width, py: (fy - r.top) / r.height };
         },
@@ -208,14 +213,20 @@ export const useZoom = ({ viewerRef, fitRef, sheetRef, pageSize }) => {
         return () => window.removeEventListener('keydown', onKey);
     }, [zoomIn, zoomOut, fit]);
 
+    const sheetWidth = Math.round(pageW * scale * dpr) / dpr;
+
     return {
         scale,
         isFit: mode === 'fit',
         fit,
         zoomIn,
         zoomOut,
-        sheetWidth: Math.round(pageW * scale),
-        sheetHeight: Math.round(pageH * scale),
+        // Whole screen pixels, so the canvas (drawn at the same size) is never
+        // stretched by a fraction of a pixel. The height comes from the
+        // rounded width, exactly as PdfPage sizes the canvas, so the two
+        // always agree.
+        sheetWidth,
+        sheetHeight: Math.round(sheetWidth * (pageH / pageW) * dpr) / dpr,
         canZoomIn: scale < MAX_ZOOM - 1e-3,
         canZoomOut: scale > MIN_ZOOM + 1e-3,
     };

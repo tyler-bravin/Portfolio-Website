@@ -11,10 +11,12 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
-    FiArrowLeft, FiDownload, FiExternalLink, FiGithub, FiLinkedin, FiMail, FiMinus, FiPhone, FiPlus,
+    FiDownload, FiExternalLink, FiGithub, FiLinkedin, FiMail, FiMinus, FiPhone, FiPlus,
 } from 'react-icons/fi';
-import ThemeSwitcher from '../components/ThemeSwitcher';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
 import { useDarkMode } from '../hooks/useDarkMode';
+import { useFavicon } from '../hooks/useFavicon';
 import {
     CV_CONTACT,
     CV_DOWNLOAD_NAME,
@@ -50,15 +52,7 @@ const CvPage = () => {
     const [pageSize, setPageSize] = useState(A4);
     const zoom = useZoom({ viewerRef, fitRef, sheetRef, pageSize });
 
-    // Same favicon swap as the main page.
-    useEffect(() => {
-        document.getElementById('favicon')?.remove();
-        const link = document.createElement('link');
-        link.id = 'favicon';
-        link.rel = 'icon';
-        link.href = theme === 'dark' ? '/favicon.ico' : '/favicon-light.ico';
-        document.head.appendChild(link);
-    }, [theme]);
+    useFavicon(theme);
 
     // Keep an explicit pick in the URL so the link can be shared as-is.
     useEffect(() => {
@@ -77,22 +71,13 @@ const CvPage = () => {
 
     return (
         <div className="cv-page">
-            <header className="cv-bar">
-                <a href="/" className="cv-back" aria-label="tyler@bravin:~/cv$, back to tylerbravin.dev">
-                    <FiArrowLeft aria-hidden="true" />
-                    <span className="logo-user">tyler</span>
-                    <span className="logo-at">@</span>
-                    <span className="logo-host">bravin</span>
-                    <span className="logo-path">:~/cv$</span>
-                </a>
-                <ThemeSwitcher theme={theme} toggleTheme={toggleTheme} />
-            </header>
+            <Header theme={theme} toggleTheme={toggleTheme} page="cv" />
 
             <main className="cv-main">
                 <div className="cv-toolbar">
                     <div className="cv-heading">
                         <span className="section-eyebrow">{'// curriculum vitae'}</span>
-                        <h1>Tyler Bravin</h1>
+                        <h1 className="section-title">Tyler Bravin</h1>
                     </div>
 
                     <div className="cv-controls">
@@ -207,6 +192,7 @@ const CvPage = () => {
                     </div>
                 </div>
             </div>
+            <Footer />
         </div>
     );
 };

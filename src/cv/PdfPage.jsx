@@ -14,11 +14,12 @@
  * @author Tyler Bravin
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as pdfjs from 'pdfjs-dist';
 // ?worker&url bundles the worker as a .js file: nginx's mime.types has no
 // entry for .mjs, and with nosniff the browser refuses to run a worker that
 // isn't served as JavaScript.
+import { useDevicePixelRatio } from '../hooks/useDevicePixelRatio';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -60,6 +61,7 @@ const MIN_LINK_PX = 16;
  *   Called with the page's size in PDF points once it's known.
  */
 const PdfPage = ({ url, width, title, onPageSize }) => {
+    const deviceRatio = useDevicePixelRatio();
     const layersRef = useRef(null);
     const renderedUrlRef = useRef(null);
     const onPageSizeRef = useRef(onPageSize);
@@ -86,19 +88,24 @@ const PdfPage = ({ url, width, title, onPageSize }) => {
 
                 const scale = width / base.width;
                 const viewport = page.getViewport({ scale });
-                // Draw at 2x or more even on 1x screens: small text on a
-                // canvas is noticeably crisper supersampled.
-                const wanted = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
-                const dpr = Math.min(wanted, Math.sqrt(MAX_CANVAS_PIXELS / (viewport.width * viewport.height)));
+                // Draw at exactly the screen's pixel ratio, so each canvas pixel
+                // lands on one screen pixel. Drawing bigger and letting the
+                // browser scale down (to 1.25x or 1.5x on most Windows laptops)
+                // resamples the text and blurs it. Capped for huge zooms.
+                const dpr = Math.min(deviceRatio, Math.sqrt(MAX_CANVAS_PIXELS / (viewport.width * viewport.height)));
 
                 // Draw off-screen, then swap in: the old page stays visible
                 // until the new one is ready, so nothing ever flashes blank.
                 const canvas = document.createElement('canvas');
-                canvas.width = Math.floor(viewport.width * dpr);
-                canvas.height = Math.floor(viewport.height * dpr);
+                canvas.width = Math.round(viewport.width * dpr);
+                canvas.height = Math.round(viewport.height * dpr);
                 canvas.setAttribute('aria-hidden', 'true');
                 renderTask = page.render({
-                    canvas,
+                    // An opaque context: Chrome only uses subpixel (ClearType)
+                    // text smoothing on canvases without transparency, and
+                    // without it the text looks soft next to a native PDF
+                    // viewer. The page paints its own background anyway.
+                    canvasContext: canvas.getContext('2d', { alpha: false }),
                     viewport,
                     transform: [dpr, 0, 0, dpr, 0, 0],
                 });
@@ -158,11 +165,32 @@ const PdfPage = ({ url, width, title, onPageSize }) => {
             renderTask?.cancel();
             textLayer?.cancel();
         };
-    }, [url, width]);
+    }, [url, width, deviceRatio]);
 
     // While stretched, the text layer no longer lines up; hide it until the
     // sharp render lands.
     const stale = status === 'ready' && renderedWidth !== width;
+
+    // Line the canvas up with the screen's pixel grid. Centring can leave the
+    // page starting part-way through a screen pixel, and then the browser
+    // resamples the whole canvas, which softens the text. Measured without
+    // the nudge, then shifted by the leftover fraction.
+    useLayoutEffect(() => {
+        const el = layersRef.current;
+        if (!el) return undefined;
+        const snap = () => {
+            el.style.transform = '';
+            const r = el.getBoundingClientRect();
+            const dx = (Math.round(r.left * deviceRatio) - r.left * deviceRatio) / deviceRatio;
+            const dy = (Math.round(r.top * deviceRatio) - r.top * deviceRatio) / deviceRatio;
+            if (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001) {
+                el.style.transform = `translate(${dx}px, ${dy}px)`;
+            }
+        };
+        snap();
+        window.addEventListener('resize', snap);
+        return () => window.removeEventListener('resize', snap);
+    }, [width, deviceRatio, status]);
 
     return (
         <div

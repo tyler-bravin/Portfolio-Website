@@ -6,54 +6,17 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    /* Room for the site's fixed header. */
+    padding-top: var(--header-h);
 }
-
-/* --- Top bar: prompt-style back link + theme toggle --- */
-.cv-bar {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    height: var(--header-h);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 28px;
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line);
-}
-
-.cv-back {
-    display: inline-flex;
-    align-items: center;
-    font-family: var(--font-mono);
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.cv-back svg {
-    color: var(--faint);
-    margin-right: 10px;
-    transition: transform 0.2s var(--ease), color 0.2s var(--ease);
-}
-
-.cv-back:hover svg {
-    color: var(--accent);
-    transform: translateX(-3px);
-}
-
-.cv-back .logo-user { color: var(--accent); }
-.cv-back .logo-at,
-.cv-back .logo-path { color: var(--faint); }
-.cv-back .logo-host { color: var(--ink); }
 
 /* --- Main column --- */
 .cv-main {
     width: 100%;
     max-width: 1080px;
     margin: 0 auto;
-    padding: 40px 24px 0;
+    /* Same top spacing as every subpage head (see .page-head in index.css). */
+    padding: var(--page-head-top) var(--page-gutter) 0;
 }
 
 .cv-toolbar {
@@ -64,15 +27,8 @@
     flex-wrap: wrap;
 }
 
-.cv-heading .section-eyebrow {
-    margin-bottom: 8px;
-}
-
 .cv-heading h1 {
-    font-size: clamp(28px, 4vw, 38px);
-    font-weight: 800;
-    font-stretch: 112%;
-    letter-spacing: -0.02em;
+    margin-bottom: 0;
 }
 
 .cv-controls {
@@ -213,7 +169,7 @@
     justify-content: center;
     width: max-content;
     min-width: 100%;
-    padding: 0 24px 72px;
+    padding: 0 var(--page-gutter) 72px;
 }
 
 .cv-sheet {
@@ -226,10 +182,14 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
-    border: 1px solid var(--line);
     border-radius: 4px;
     background: var(--surface);
-    box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.7);
+    /* The outline is a ring outside the page, not a border: a border would
+       take 2px off the inside and the canvas would be squeezed to fit,
+       which resamples (blurs) all the text. */
+    box-shadow:
+        0 0 0 1px var(--line),
+        0 30px 70px -40px rgba(0, 0, 0, 0.7);
 }
 
 .pdf-layers,
@@ -346,16 +306,8 @@
 
 /* --- Small screens --- */
 @media (max-width: 640px) {
-    .cv-bar {
-        padding: 0 16px;
-    }
-
-    .cv-main {
-        padding: 28px 12px 0;
-    }
-
     .cv-desk {
-        padding: 0 12px 48px;
+        padding-bottom: 48px;
     }
 
     .cv-toolbar {

@@ -81,6 +81,12 @@
     margin-top: 26px;
 }
 
+.infra-teaser-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .infra-teaser-footer p {
     font-family: var(--font-mono);
     font-size: 13px;

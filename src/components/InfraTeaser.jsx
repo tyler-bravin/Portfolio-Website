@@ -46,9 +46,14 @@ const InfraTeaser = () => (
 
         <div className="infra-teaser-footer">
             <p>Six case studies, four incident write-ups and what&apos;s next.</p>
-            <a className="button button-solid" href="/infra">
-                Explore the infrastructure <FiArrowRight aria-hidden="true" />
-            </a>
+            <div className="infra-teaser-actions">
+                <a className="button button-ghost" href="/notes">
+                    Read the incident write-ups
+                </a>
+                <a className="button button-solid" href="/infra">
+                    Explore the infrastructure <FiArrowRight aria-hidden="true" />
+                </a>
+            </div>
         </div>
     </motion.section>
 );

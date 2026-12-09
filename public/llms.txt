@@ -1,0 +1,25 @@
+# Tyler Bravin
+
+> Graduate software engineer in Falkirk, Scotland: BSc (Hons) Software Engineering with Cyber Security (2:1), University of Stirling. Builds web and mobile apps end to end (React, TypeScript, React Native, FastAPI, Java) and runs the self-hosted infrastructure they live on. Open to graduate software engineering roles.
+
+## Pages
+
+- [Home](https://tylerbravin.dev/): about, featured projects, experience and contact
+- [Infrastructure](https://tylerbravin.dev/infra): case studies of a self-managed VPS and Raspberry Pi stack (deployment platform, game servers, transactional email, monitoring, security hardening), with incident write-ups
+- [Notes](https://tylerbravin.dev/notes): incident write-ups (symptoms, what was ruled out, the cause and the fix)
+- [CV](https://tylerbravin.dev/cv): the CV in a viewer, with a PDF download
+
+## Featured projects
+
+- [KSB Litter Detection](https://tylerbravin.dev/projects/ksb-litter): a React Native / Expo app built solo on placement with Keep Scotland Beautiful that records GPS-tagged video of litter for review and detection; being rolled out to Scottish councils (private repository)
+- [Study Hub](https://tylerbravin.dev/projects/study-hub): a real-time collaborative study platform (React 19, FastAPI, PostgreSQL, Redis, WebSockets) built in a two-person team; source at https://github.com/ForthByte/studyhub
+- [Wordle Clone](https://tylerbravin.dev/projects/wordle): Java 21 / Spring Boot backend with React/TypeScript frontend; server-side scoring, Redis sessions, rate limiting, 78 tests; live at https://wordle.tylerbravin.dev/
+- [Calagopus extensions](https://tylerbravin.dev/projects/calagopus-extensions): six open-source extensions for the Calagopus game server panel, in Rust and TypeScript
+- [Honours dissertation](https://tylerbravin.dev/projects/dissertation): wind farm layout optimisation with a genetic algorithm, differential evolution and random search in Java (WindFLO)
+
+## Contact
+
+- [Email](mailto:tylerbravin02@gmail.com)
+- [GitHub](https://github.com/tyler-bravin)
+- [LinkedIn](https://www.linkedin.com/in/tyler-bravin-2780ab201/)
+- [CV (PDF)](https://tylerbravin.dev/cv/Tyler-Bravin-CV-light.pdf)

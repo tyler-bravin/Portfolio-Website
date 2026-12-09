@@ -31,6 +31,14 @@
     margin: 0 auto 34px;
 }
 
+/* Email leads; the CV and profiles sit beside it for whoever wants more first. */
+.contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
 @media (max-width: 768px) {
     .contact {
         padding: 90px 0;

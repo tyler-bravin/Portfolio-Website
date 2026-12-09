@@ -72,6 +72,25 @@
     max-width: 640px;
 }
 
+/* An earlier role at the same company, under the current one. */
+.job-previous {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.job-previous h4 {
+    font-size: 16px;
+    font-weight: 700;
+    font-stretch: 105%;
+    margin-bottom: 8px;
+}
+
+.job-previous .date {
+    font-weight: 400;
+    margin: 0;
+}
+
 .job-details li::before {
     content: '>';
     position: absolute;

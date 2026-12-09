@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FiMail } from 'react-icons/fi';
+import { FiFileText, FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
 import './Contact.css';
 
 const Contact = () => {
@@ -26,9 +26,30 @@ const Contact = () => {
                 open — whether it's an opportunity, a question, or just to say
                 hello.
             </p>
-            <a href="mailto:tylerbravin02@gmail.com" className="button button-solid">
-                <FiMail /> tylerbravin02@gmail.com
-            </a>
+            <div className="contact-actions">
+                <a href="mailto:tylerbravin02@gmail.com" className="button button-solid">
+                    <FiMail aria-hidden="true" /> tylerbravin02@gmail.com
+                </a>
+                <a href="/cv" className="button button-ghost">
+                    <FiFileText aria-hidden="true" /> CV
+                </a>
+                <a
+                    href="https://www.linkedin.com/in/tyler-bravin-2780ab201/"
+                    className="button button-ghost"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <FiLinkedin aria-hidden="true" /> LinkedIn
+                </a>
+                <a
+                    href="https://github.com/tyler-bravin"
+                    className="button button-ghost"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <FiGithub aria-hidden="true" /> GitHub
+                </a>
+            </div>
         </motion.section>
     );
 };

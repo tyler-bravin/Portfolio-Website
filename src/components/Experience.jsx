@@ -23,13 +23,23 @@ const jobs = [
     },
     {
         company: 'Cineworld',
-        title: 'Team Member (part-time)',
-        date: 'Feb 2022 — Present',
+        title: 'Team Leader (12-month secondment)',
+        date: 'Oct 2026 — Present',
         description: [
-            'Coordinate front-of-house operations across high-traffic periods, maintaining service quality under pressure.',
-            'Collaborate with the team to plan and deliver new film showings, balancing logistics and customer experience.',
-            'Uphold food safety and hygiene standards consistently across all concessions responsibilities.',
+            'Run shifts and front-of-house operations, including end-of-night cash up and banking procedures.',
+            'Manage film scheduling and use TMS to handle KDMs for digital projection, alongside basic AV and projection checks.',
+            'Train new starts and troubleshoot issues as they arise, including resolving till login faults.',
+            'Created and ran a Children in Need round-up incentive for staff, sharing weekly progress updates with the team.',
         ],
+        // The role held before the secondment, at the same company.
+        previous: {
+            title: 'Team Member (part-time)',
+            date: 'Feb 2022 — Oct 2026',
+            description: [
+                'Nominated team member, making Team Leader decisions on the floor and covering shifts at short notice.',
+                'Helped plan and deliver new film showings, balancing logistics and customer experience.',
+            ],
+        },
     },
     {
         company: 'JD Sports',
@@ -105,6 +115,19 @@ const Experience = () => {
                             <li key={index}>{point}</li>
                         ))}
                     </ul>
+                    {activeJob.previous && (
+                        <div className="job-previous">
+                            <h4>
+                                {activeJob.previous.title}
+                                <span className="date"> · {activeJob.previous.date}</span>
+                            </h4>
+                            <ul>
+                                {activeJob.previous.description.map((point, index) => (
+                                    <li key={index}>{point}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                 </div>
             </div>
         </motion.section>

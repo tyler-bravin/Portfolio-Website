@@ -30,6 +30,23 @@
     padding: 4px 0;
 }
 
+/* On other pages the logo leads home; the arrow says so. */
+a.logo {
+    display: inline-flex;
+    align-items: center;
+}
+
+.logo-back {
+    color: var(--faint);
+    margin-right: 10px;
+    transition: transform 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.logo:hover .logo-back {
+    color: var(--accent);
+    transform: translateX(-3px);
+}
+
 .logo-user { color: var(--accent); }
 .logo-at   { color: var(--faint); }
 .logo-host { color: var(--ink); }
@@ -48,7 +65,8 @@
     gap: 6px;
 }
 
-.header-right-desktop nav button {
+.header-right-desktop nav :is(button, a) {
+    display: inline-block;
     background: none;
     border: none;
     font-family: var(--font-mono);
@@ -59,16 +77,16 @@
     transition: color 0.2s var(--ease), background 0.2s var(--ease);
 }
 
-.header-right-desktop nav button:hover {
+.header-right-desktop nav :is(button, a):hover {
     color: var(--ink);
     background: var(--surface-2);
 }
 
-.header-right-desktop nav button.nav-active {
+.header-right-desktop nav .nav-active {
     color: var(--accent);
 }
 
-.header-right-desktop nav button.nav-active::before {
+.header-right-desktop nav .nav-active::before {
     content: '> ';
 }
 
@@ -149,7 +167,7 @@
         list-style: none;
     }
 
-    .mobile-menu nav button {
+    .mobile-menu nav :is(button, a) {
         display: block;
         width: 100%;
         text-align: left;
@@ -160,6 +178,15 @@
         font-size: 15px;
         color: var(--ink);
         padding: 14px 2px;
+    }
+
+    /* The page you're on, marked like the desktop nav. */
+    .mobile-menu nav [aria-current='page'] {
+        color: var(--accent);
+    }
+
+    .mobile-menu nav [aria-current='page']::before {
+        content: '> ';
     }
 
     .mobile-menu-footer {

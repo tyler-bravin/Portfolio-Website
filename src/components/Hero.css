@@ -1,9 +1,11 @@
 /**
- * Hero.css — landing section + system readout panel + shared button styles
+ * Hero.css — landing section and hero buttons row
  */
 
 .hero {
-    min-height: calc(100vh - var(--header-h));
+    /* Fills the first screen, but capped: on tall monitors a full-height hero
+       left a big empty band above and below the content. */
+    min-height: min(calc(100svh - var(--header-h)), 860px);
     display: flex;
     align-items: center;
     padding: 60px 0;
@@ -59,59 +61,7 @@
     flex-wrap: wrap;
 }
 
-/* --- System readout panel --- */
-.readout {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow: hidden;
-    font-family: var(--font-mono);
-    font-size: 13.5px;
-    box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.6);
-}
-
-.readout-titlebar {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 12px 16px;
-    background: var(--surface-2);
-    border-bottom: 1px solid var(--line);
-}
-
-.readout-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--line-strong);
-}
-
-.readout-cmd {
-    margin-left: 10px;
-    color: var(--faint);
-    font-size: 12.5px;
-}
-
-.readout-body {
-    padding: 18px 16px 8px;
-}
-
-.readout-row {
-    display: grid;
-    grid-template-columns: 76px 1fr;
-    gap: 14px;
-    padding: 5.5px 0;
-}
-
-.readout-row dt {
-    color: var(--accent);
-    font-weight: 500;
-}
-
-.readout-row dd {
-    color: var(--ink);
-    overflow-wrap: break-word;
-}
+/* The readout panel itself (.readout*) lives in Readout.css. */
 
 .status-dot {
     display: inline-block;
@@ -139,18 +89,7 @@
         gap: 44px;
     }
 
-    .readout {
+    .hero .readout {
         max-width: 560px;
-    }
-}
-
-@media (max-width: 400px) {
-    .readout {
-        font-size: 12.5px;
-    }
-
-    .readout-row {
-        grid-template-columns: 64px 1fr;
-        gap: 10px;
     }
 }

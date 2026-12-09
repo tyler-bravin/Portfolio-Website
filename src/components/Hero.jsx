@@ -10,6 +10,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { FiFileText, FiGithub } from 'react-icons/fi';
 import TerminalPrompt from './TerminalPrompt';
+import './Readout.css';
 import './Hero.css';
 
 // Key–value pairs for the system readout panel.

@@ -2,6 +2,11 @@
  * Infrastructure.css — case study cards for the self-hosted stack
  */
 
+/* As a page's main content, the section starts at the subpage head spacing. */
+.infrastructure {
+    padding-top: var(--page-head-top);
+}
+
 .infra-intro {
     max-width: 640px;
     margin-top: -24px;
@@ -524,4 +529,19 @@
     .infra-roadmap-detail {
         grid-column: 2;
     }
+}
+
+.infra-incident-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+}
+
+.infra-incident-more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }

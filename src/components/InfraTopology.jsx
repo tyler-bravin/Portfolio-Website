@@ -7,6 +7,7 @@
  */
 
 import React from 'react';
+import './Readout.css';
 
 const NODES = [
     {

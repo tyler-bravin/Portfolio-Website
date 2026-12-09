@@ -1,0 +1,238 @@
+/**
+ * WindfloChart.css — the dissertation results strip plot.
+ */
+
+.wchart {
+    margin: 6px 0 22px;
+    padding: 22px 24px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    max-width: 760px;
+}
+
+.wchart-title {
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 14px;
+}
+
+.wchart-sub {
+    display: block;
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.wchart-row {
+    display: grid;
+    grid-template-columns: 168px 1fr 76px;
+    align-items: center;
+    gap: 16px;
+    min-height: 34px;
+}
+
+.wchart-head {
+    min-height: 20px;
+}
+
+.wchart-label {
+    font-size: 14px;
+    color: var(--ink);
+    text-align: right;
+}
+
+/* --- The strip: grid lines, range bar, dots and median on one line --- */
+.wchart-strip {
+    position: relative;
+    height: 34px;
+}
+
+.wchart-grid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line);
+}
+
+.wchart-range {
+    position: absolute;
+    top: 50%;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.wchart-dot {
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.55;
+}
+
+/* A bigger invisible hit area for the tooltip. */
+.wchart-dot::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+}
+
+.wchart-dot:hover {
+    opacity: 1;
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+    z-index: 2;
+}
+
+.wchart-median {
+    position: absolute;
+    top: 50%;
+    width: 2px;
+    height: 20px;
+    margin: -10px 0 0 -1px;
+    border-radius: 1px;
+    background: var(--ink);
+    z-index: 1;
+}
+
+/* --- "Found best" column --- */
+.wchart-hit,
+.wchart-hit-head {
+    font-family: var(--font-mono);
+    text-align: right;
+}
+
+.wchart-hit {
+    font-size: 13.5px;
+    color: var(--muted);
+}
+
+.wchart-hit-all {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.wchart-hit-head {
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+/* --- Axis --- */
+.wchart-axis {
+    min-height: 22px;
+    margin-top: 2px;
+    border-top: 1px solid var(--line);
+}
+
+.wchart-ticks {
+    position: relative;
+    height: 22px;
+}
+
+.wchart-ticks span {
+    position: absolute;
+    top: 4px;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* --- Key and table --- */
+.wchart-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 14px 0 0;
+}
+
+.wchart-key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wchart-key-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.55;
+}
+
+.wchart-key-line {
+    width: 2px;
+    height: 14px;
+    border-radius: 1px;
+    background: var(--ink);
+}
+
+.wchart-table {
+    margin-top: 14px;
+    font-size: 13px;
+}
+
+.wchart-table summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    width: fit-content;
+}
+
+.wchart-table-scroll {
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.wchart-table table {
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.wchart-table th,
+.wchart-table td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    white-space: nowrap;
+    color: var(--ink);
+}
+
+.wchart-table th[scope='row'] {
+    text-align: left;
+    font-family: var(--font-body, inherit);
+}
+
+.wchart-table thead th {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+@media (max-width: 640px) {
+    .wchart {
+        padding: 18px 14px 14px;
+    }
+
+    .wchart-row {
+        grid-template-columns: 96px 1fr 40px;
+        gap: 10px;
+    }
+
+    .wchart-label {
+        font-size: 12px;
+    }
+
+    .wchart-hit-head {
+        font-size: 10px;
+    }
+}

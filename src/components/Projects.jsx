@@ -20,6 +20,7 @@ import "react-responsive-carousel/lib/styles/carousel.min.css"; // Carousel styl
 import { Carousel } from 'react-responsive-carousel'; // A library for image carousels
 import FeaturedProject from './FeaturedProject';
 import { useSnapScroller } from '../hooks/useSnapScroller';
+import './Readout.css';
 import './Projects.css'; // Component-specific styles
 import { githubFetch } from '../lib/github';
 
@@ -210,6 +211,16 @@ const Projects = () => {
                                     key={repo.id}
                                     className="project-card"
                                     onClick={() => setSelectedRepo(repo)} // Set the repo for the modal on click.
+                                    // Reachable and openable from the keyboard too.
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-label={`${repo.name}: open details`}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            setSelectedRepo(repo);
+                                        }
+                                    }}
                                     // Framer Motion properties for a staggered animation on scroll.
                                     initial={{ opacity: 0, y: 50 }}
                                     whileInView={{ opacity: 1, y: 0 }}
@@ -229,9 +240,12 @@ const Projects = () => {
                                             </Carousel>
                                         </div>
                                     ) : (
-                                        // A placeholder div for projects without images.
-                                        <div className="project-image-placeholder">
-                                            <span>{repo.name}</span>
+                                        // No images: a slim terminal title bar, like the site's other panels.
+                                        <div className="project-titlebar" aria-hidden="true">
+                                            <span className="readout-dot" />
+                                            <span className="readout-dot" />
+                                            <span className="readout-dot" />
+                                            <span className="project-titlebar-cmd">~/{repo.name}</span>
                                         </div>
                                     )}
 

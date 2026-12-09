@@ -218,3 +218,9 @@
 .featured-status-shipped .featured-status-dot {
     background: var(--ok);
 }
+
+/* Finished work: a steady dot, nothing to pulse about. */
+.featured-status-done .featured-status-dot {
+    background: var(--faint);
+    animation: none;
+}

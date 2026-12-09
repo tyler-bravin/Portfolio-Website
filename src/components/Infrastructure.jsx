@@ -2,27 +2,31 @@
  * @file Infrastructure.jsx
  * @description Infrastructure case studies — the self-hosted stack behind the
  * projects. Same problem → built → result shape as the featured system notes,
- * in chronological order.
+ * in chronological order. The main content of /infra; the home page shows
+ * InfraTeaser instead.
  * @author Tyler Bravin
  */
 
 import React, { useId, useState } from 'react';
 import { motion } from 'framer-motion';
+import { FiArrowRight } from 'react-icons/fi';
 import InfraTopology from './InfraTopology';
 import './Infrastructure.css';
 
-const CASE_STUDIES = [
+// Exported for the home page teaser (InfraTeaser), which links to each one.
+export const CASE_STUDIES = [
     {
         id: 'game-servers',
         index: '01',
         title: 'Game Server Hosting',
         subtitle: 'Pterodactyl → Calagopus',
         stack: ['Calagopus', 'Rust', 'TypeScript', 'MariaDB', 'Cloudflare Turnstile', 'Docker'],
-        stat: { value: '2', label: 'custom panel extensions' },
+        stat: { value: '6', label: 'open-source panel extensions' },
+        more: { href: '/projects/calagopus-extensions', label: 'Read about the extensions' },
         problem:
             "Game servers ran off whoever's PC had the files, so they were only up when that machine was on. We wanted servers available 24/7, independent of anyone's personal machine.",
         built:
-            'Set up Pterodactyl Panel as a dedicated game server management layer, with each server in its own isolated container behind a web control panel instead of raw shell access. Later migrated the whole setup to Calagopus, a Rust-based panel, deployed through Coolify: users, servers and game databases imported from the old panel, Calagopus Wings on the node, Cloudflare Turnstile on the login and 2FA required for admins. Also wrote two panel extensions in Rust and TypeScript: one sends new users a setup email from the admin form, which the core panel never does, and expires unused setup links after 20 minutes; the other adds a node capacity page comparing allocated limits against live usage.',
+            'Set up Pterodactyl Panel as a dedicated game server management layer, with each server in its own isolated container behind a web control panel instead of raw shell access. Later migrated the whole setup to Calagopus, a Rust-based panel, deployed through Coolify: users, servers and game databases imported from the old panel, Calagopus Wings on the node, Cloudflare Turnstile on the login and 2FA required for admins. Also wrote six open-source panel extensions in Rust and TypeScript, from setup emails the admin form never sent to a node capacity page comparing allocated limits against live usage.',
         results: [
             "Servers running 24/7 on dedicated infrastructure, independent of any one person's PC",
             'Self-service panel: users spin up, configure and monitor their own servers, each with its own automatic subdomain',
@@ -188,18 +192,25 @@ const BuiltRow = ({ text }) => {
     );
 };
 
+// The heading eases in on load; everything below rises in as it's scrolled to.
+const intro = (i) => ({
+    initial: { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.55, ease: 'easeOut', delay: 0.08 * i },
+});
+const reveal = {
+    initial: { opacity: 0, y: 32 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: '-60px' },
+    transition: { duration: 0.55, ease: 'easeOut' },
+};
+
 const Infrastructure = () => {
     return (
-        <motion.section
-            className="infrastructure"
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-        >
-            <span className="section-eyebrow">{'// infrastructure'}</span>
-            <h2 className="section-title">The stack behind the projects</h2>
-            <p className="infra-intro">
+        <section className="infrastructure">
+            <motion.span className="section-eyebrow" {...intro(0)}>{'// infrastructure'}</motion.span>
+            <motion.h1 className="section-title" {...intro(1)}>The stack behind the projects</motion.h1>
+            <motion.p className="infra-intro" {...intro(2)}>
                 Alongside the software I build, I run the infrastructure it
                 lives on. What started as a game server panel for playing with
                 friends got repurposed to host my websites too — and outgrowing
@@ -207,17 +218,19 @@ const Infrastructure = () => {
                 databases, transactional email, monitoring and a private network,
                 across a VPS and a Raspberry Pi that I manage and secure end to
                 end.
-            </p>
+            </motion.p>
 
-            <InfraTopology />
+            <motion.div {...intro(3)}>
+                <InfraTopology />
+            </motion.div>
 
             {CASE_STUDIES.map((cs) => (
-                <div className="infra-card" key={cs.id}>
+                <motion.div className="infra-card" id={cs.id} key={cs.id} {...reveal}>
                     <div className="infra-header">
                         <div className="infra-titles">
                             <span className="infra-index">{cs.index}</span>
                             <div>
-                                <h3 className="infra-title">{cs.title}</h3>
+                                <h2 className="infra-title">{cs.title}</h2>
                                 <p className="infra-subtitle">{cs.subtitle}</p>
                             </div>
                         </div>
@@ -252,18 +265,23 @@ const Infrastructure = () => {
                             <li key={t}>{t}</li>
                         ))}
                     </ul>
-                </div>
+                    {cs.more && (
+                        <a href={cs.more.href} className="infra-incident-more">
+                            {cs.more.label} <FiArrowRight aria-hidden="true" />
+                        </a>
+                    )}
+                </motion.div>
             ))}
 
-            <div className="infra-extra">
-                <h3 className="infra-extra-title">
+            <motion.div className="infra-extra" {...reveal}>
+                <h2 className="infra-extra-title">
                     <span className="infra-extra-eyebrow">{'// incidents'}</span>
                     What broke, and what fixed it
-                </h3>
+                </h2>
                 <div className="infra-incidents">
                     {INCIDENTS.map((inc) => (
                         <article className="infra-incident" key={inc.id}>
-                            <h4 className="infra-incident-title">{inc.title}</h4>
+                            <h3 className="infra-incident-title">{inc.title}</h3>
                             <dl className="infra-incident-log">
                                 <div>
                                     <dt>symptom</dt>
@@ -278,16 +296,20 @@ const Infrastructure = () => {
                                     <dd>{inc.fix}</dd>
                                 </div>
                             </dl>
+                            {/* The full story lives on /notes, under the same id. */}
+                            <a href={`/notes#${inc.id}`} className="infra-incident-more">
+                                Full write-up <FiArrowRight aria-hidden="true" />
+                            </a>
                         </article>
                     ))}
                 </div>
-            </div>
+            </motion.div>
 
-            <div className="infra-extra">
-                <h3 className="infra-extra-title">
+            <motion.div className="infra-extra" {...reveal}>
+                <h2 className="infra-extra-title">
                     <span className="infra-extra-eyebrow">{'// next'}</span>
                     Where it’s heading
-                </h3>
+                </h2>
                 <ul className="infra-roadmap">
                     {ROADMAP.map(([title, detail]) => (
                         <li key={title}>
@@ -297,8 +319,8 @@ const Infrastructure = () => {
                         </li>
                     ))}
                 </ul>
-            </div>
-        </motion.section>
+            </motion.div>
+        </section>
     );
 };
 

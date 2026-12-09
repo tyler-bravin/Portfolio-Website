@@ -123,7 +123,7 @@
 }
 
 .note-subheading::before {
-    content: '## ';
+    content: '# ';
     color: var(--faint);
 }
 

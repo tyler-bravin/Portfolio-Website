@@ -1,6 +1,35 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
+/**
+ * One URL per page in dev and preview, matching deploy/nginx.conf:
+ * /projects/wordle/ redirects to /projects/wordle (query string kept).
+ * Runs before Vite's own middleware; the root and /gh/ are left alone.
+ */
+const stripTrailingSlash = () => {
+    const redirect = (req, res, next) => {
+        const [path, query] = req.url.split('?');
+        if (path.length > 1 && path.endsWith('/') && !path.startsWith('/gh/') && !path.startsWith('/@')) {
+            res.statusCode = 301;
+            res.setHeader('Location', path.replace(/\/+$/, '') + (query ? `?${query}` : ''));
+            res.end();
+            return;
+        }
+        next();
+    };
+    return {
+        name: 'strip-trailing-slash',
+        // Block bodies on purpose: a function returned from these hooks is run
+        // by Vite as a post-hook, and middlewares.use() returns one.
+        configureServer(server) {
+            server.middlewares.use(redirect);
+        },
+        configurePreviewServer(server) {
+            server.middlewares.use(redirect);
+        },
+    };
+};
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
     // Loaded with an empty prefix so GITHUB_TOKEN (no VITE_ prefix) is readable
@@ -20,7 +49,7 @@ export default defineConfig(({ mode }) => {
     };
 
     return {
-        plugins: [react()],
+        plugins: [react(), stripTrailingSlash()],
         // Pages: the site, the CV viewer (nginx serves cv.html at /cv via
         // try_files $uri.html, and Vite's dev server does the same), and the
         // error pages nginx shows for 404 and 5xx.

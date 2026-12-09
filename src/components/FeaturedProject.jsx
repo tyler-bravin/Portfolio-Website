@@ -9,7 +9,8 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FiGithub, FiUsers, FiLock, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { FiGithub, FiUsers, FiLock, FiChevronLeft, FiChevronRight, FiArrowRight, FiExternalLink } from 'react-icons/fi';
+import { PROJECT_PAGES } from '../lib/projects';
 import './FeaturedProject.css';
 
 const FEATURED = [
@@ -50,6 +51,7 @@ const FEATURED = [
                 note: 'Optimised the build pipeline from ~2 minutes to 30 seconds, and resolved a complex CameraView recording issue through targeted debugging.',
             },
         ],
+        page: PROJECT_PAGES.ksb,
         links: (
             <span className="featured-team">
                 <FiLock /> private repository — code available to discuss in interviews
@@ -94,6 +96,7 @@ const FEATURED = [
                 note: 'Friend requests, direct messages, and per-group roles with admin and owner controls.',
             },
         ],
+        page: PROJECT_PAGES.studyHub,
         links: (
             <>
                 <a
@@ -108,6 +111,94 @@ const FEATURED = [
                     <FiUsers /> two-person team
                 </span>
             </>
+        ),
+    },
+    {
+        id: 'wordle',
+        title: 'Wordle Clone',
+        status: { text: 'live — wordle.tylerbravin.dev', kind: 'shipped' },
+        tagline:
+            'A Wordle clone with a Java and Spring Boot backend: daily, endless and shareable custom puzzles, scored on the server so the answer never reaches the browser early.',
+        body: (
+            <>
+                Built to have a Spring Boot project that goes past the tutorial
+                stage: real game rules with tests, sessions that survive a
+                redeploy, rate limiting, and a proper deployment on my own server.
+            </>
+        ),
+        stack: ['Java 21', 'Spring Boot', 'Redis', 'React 19', 'TypeScript', 'Docker'],
+        notes: [
+            { key: 'scoring', note: 'Every guess is scored server-side; only per-letter feedback comes back, with duplicate letters handled like the real game.' },
+            { key: 'state', note: 'Sessions and endless-mode shuffle bags live in Redis, so a game in progress survives a restart.' },
+            { key: 'abuse', note: 'Per-IP rate limits counted in Redis, answering 429 with Retry-After; forwarded IPs only trusted from my own proxy.' },
+            { key: 'tests', note: '78 backend tests (JUnit 5), run in GitHub Actions alongside frontend lint and type checks.' },
+        ],
+        page: PROJECT_PAGES.wordle,
+        links: (
+            <>
+                <a href="https://wordle.tylerbravin.dev/" className="button button-ghost" target="_blank" rel="noopener noreferrer">
+                    <FiExternalLink /> Play it
+                </a>
+                <a href="https://github.com/tyler-bravin/Wordle-Clone" className="button button-ghost" target="_blank" rel="noopener noreferrer">
+                    <FiGithub /> GitHub
+                </a>
+            </>
+        ),
+    },
+    {
+        id: 'calagopus',
+        title: 'Calagopus extensions',
+        status: { text: 'six released — open source', kind: 'shipped' },
+        tagline:
+            'Six extensions for Calagopus, the Rust game server panel I run, each fixing something I hit while running it day to day.',
+        body: (
+            <>
+                Written in Rust and TypeScript against the panel’s own code, so
+                they use its permission checks, models and email templates rather
+                than working around them. Each is released through CI that builds
+                it inside a real panel checkout.
+            </>
+        ),
+        stack: ['Rust', 'Axum', 'SQLx', 'PostgreSQL', 'TypeScript', 'React'],
+        notes: [
+            { key: 'onboarding', note: 'Welcome Email: a setup-email switch the admin form never had, and setup links that really expire after 20 minutes.' },
+            { key: 'capacity', note: 'Node Capacity: offered vs promised vs used per node, querying nodes in parallel so one offline node can’t hang the page.' },
+            { key: 'templates', note: 'Email Editor: live, sandboxed previews rendered by the same engine that sends the mail.' },
+            { key: 'sharing', note: 'Bulk Share, Subuser Picker and Tab Visibility: less clicking for admins, same permission rules.' },
+        ],
+        page: PROJECT_PAGES.calagopus,
+        links: (
+            <a href="https://github.com/tyler-bravin?tab=repositories&q=calagopus" className="button button-ghost" target="_blank" rel="noopener noreferrer">
+                <FiGithub /> All six on GitHub
+            </a>
+        ),
+    },
+    {
+        id: 'dissertation',
+        title: 'Wind farm layout optimisation',
+        status: { text: 'honours dissertation — 2026', kind: 'done' },
+        tagline:
+            'Where should turbines go so their wakes cost each other the least energy? A genetic algorithm, differential evolution and random search, compared over ten seeds each.',
+        body: (
+            <>
+                My honours project at Stirling, in Java on the WindFLO simulator.
+                The write-up covers what I built, what the results showed, and
+                what I’d change: the five-turbine problem turned out too easy to
+                separate the algorithms.
+            </>
+        ),
+        stack: ['Java', 'Gradle', 'WindFLO', 'JFreeChart'],
+        notes: [
+            { key: 'question', note: 'Does the genetic algorithm’s mutation operator change the result? Four operators, everything else held fixed.' },
+            { key: 'harness', note: 'Every configuration over ten fixed seeds, one CSV per run; rerunning gives byte-identical output.' },
+            { key: 'finding', note: 'All methods finished within billionths of the same optimum, so the scenario, not the operator, was the limit.' },
+            { key: 'lesson', note: 'Check a problem is hard enough before spending the compute on it.' },
+        ],
+        page: PROJECT_PAGES.dissertation,
+        links: (
+            <a href="https://github.com/tyler-bravin/WindFLO" className="button button-ghost" target="_blank" rel="noopener noreferrer">
+                <FiGithub /> Code
+            </a>
         ),
     },
 ];
@@ -199,7 +290,12 @@ const FeaturedProject = () => {
                                 <li key={t}>{t}</li>
                             ))}
                         </ul>
-                        <div className="featured-links">{project.links}</div>
+                        <div className="featured-links">
+                            <a href={project.page} className="button button-solid">
+                                Read the case study <FiArrowRight aria-hidden="true" />
+                            </a>
+                            {project.links}
+                        </div>
                     </div>
 
                     <div className="featured-notes" aria-label="Architecture notes">

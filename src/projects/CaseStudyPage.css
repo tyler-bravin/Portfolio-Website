@@ -1,0 +1,267 @@
+/**
+ * CaseStudyPage.css — /projects/*: page head, facts strip, screenshots, sections.
+ * Body text blocks (.note-body, .note-list, .note-code) come from NotesPage.css.
+ */
+
+.case {
+    padding-top: var(--page-head-top);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+}
+
+.case-lede {
+    max-width: 700px;
+    margin-top: -24px;
+    margin-bottom: 30px;
+    font-size: 17px;
+}
+
+/* --- Facts strip --- */
+.case-facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    margin-bottom: 22px;
+}
+
+.case-facts > div {
+    padding: 16px 20px;
+}
+
+.case-facts > div + div {
+    border-left: 1px solid var(--line);
+}
+
+.case-facts dt {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--faint);
+    margin-bottom: 4px;
+}
+
+.case-facts dd {
+    font-size: 14.5px;
+    color: var(--ink);
+}
+
+.case-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 44px;
+}
+
+.case-private {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* --- Screenshots --- */
+.case-shots {
+    display: grid;
+    gap: 22px;
+}
+
+.case-shots-phone {
+    grid-template-columns: repeat(3, minmax(0, 260px));
+    justify-content: center;
+}
+
+.case-shots-browser {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Tall portrait captures (the Wordle app at phone width). */
+.case-shots-tall {
+    grid-template-columns: repeat(2, minmax(0, 300px));
+    justify-content: center;
+}
+
+.case-shot {
+    margin: 0;
+}
+
+.case-shot-frame {
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.7);
+}
+
+.case-shots-phone .case-shot-frame {
+    border-radius: 26px;
+    border-width: 6px;
+    border-color: var(--surface-2);
+}
+
+.case-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.case-shot figcaption {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 10px;
+}
+
+.case-shots-note {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--faint);
+    text-align: center;
+    margin-top: 14px;
+}
+
+.case-stack {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 36px 0 10px;
+}
+
+.case-stack li {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    padding: 3px 10px;
+    border-radius: 99px;
+}
+
+/* --- Sections --- */
+.case-section {
+    padding: 34px 0 10px;
+    border-top: 1px solid var(--line);
+    margin-top: 30px;
+}
+
+.case-section-title {
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 800;
+    font-stretch: 110%;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+}
+
+/* --- Cards (one per extension) --- */
+.case-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 8px 0 18px;
+    max-width: none;
+}
+
+.case-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.15s var(--ease);
+}
+
+.case-card:hover {
+    border-color: var(--line-strong);
+}
+
+.case-card-shot {
+    display: block;
+    border-bottom: 1px solid var(--line);
+}
+
+.case-card-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+}
+
+.case-card-body {
+    padding: 18px 20px 20px;
+}
+
+.case-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    font-stretch: 105%;
+    margin-bottom: 8px;
+}
+
+.case-card-title a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+}
+
+.case-card-title a:hover {
+    color: var(--accent);
+}
+
+.case-card-title svg {
+    width: 15px;
+    height: 15px;
+    color: var(--muted);
+}
+
+.case-card-body p {
+    font-size: 14.5px;
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+    .case-facts {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .case-facts > div:nth-child(3) {
+        border-left: none;
+    }
+
+    .case-facts > div:nth-child(n + 3) {
+        border-top: 1px solid var(--line);
+    }
+
+    .case-shots-browser,
+    .case-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .case-shots-phone {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .case-shots-phone .case-shot-frame {
+        border-width: 3px;
+        border-radius: 14px;
+    }
+}
+
+/* Prose keeps a reading measure; cards and charts may use the full width. */
+.case-section .note-body {
+    max-width: none;
+}
+
+.case-section .note-body > :is(p, ul, pre) {
+    max-width: 680px;
+}

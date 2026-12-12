@@ -13,7 +13,7 @@
 
 - [KSB Litter Detection](https://tylerbravin.dev/projects/ksb-litter): a React Native / Expo app built solo on placement with Keep Scotland Beautiful that records GPS-tagged video of litter for review and detection; being rolled out to Scottish councils (private repository)
 - [Study Hub](https://tylerbravin.dev/projects/study-hub): a real-time collaborative study platform (React 19, FastAPI, PostgreSQL, Redis, WebSockets) built in a two-person team; source at https://github.com/ForthByte/studyhub
-- [Wordle Clone](https://tylerbravin.dev/projects/wordle): Java 21 / Spring Boot backend with React/TypeScript frontend; server-side scoring, Redis sessions, rate limiting, 78 tests; live at https://wordle.tylerbravin.dev/
+- [Wordle Clone](https://tylerbravin.dev/projects/wordle): Java 21 / Spring Boot backend with React/TypeScript frontend; server-side scoring, Redis sessions, rate limiting, 84 tests; live at https://wordle.tylerbravin.dev/
 - [Calagopus extensions](https://tylerbravin.dev/projects/calagopus-extensions): six open-source extensions for the Calagopus game server panel, in Rust and TypeScript
 - [Honours dissertation](https://tylerbravin.dev/projects/dissertation): wind farm layout optimisation with a genetic algorithm, differential evolution and random search in Java (WindFLO)
 

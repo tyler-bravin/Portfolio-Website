@@ -225,16 +225,6 @@
     to { width: 1.4em; }
 }
 
-/* --- Carousel overrides (react-responsive-carousel) --- */
-.project-card .carousel .control-dots .dot {
-    background: var(--ink);
-    box-shadow: none;
-}
-
-.project-card .carousel .slide {
-    background: var(--surface-2);
-}
-
 @media (max-width: 480px) {
     .projects-toolbar {
         flex-direction: column;

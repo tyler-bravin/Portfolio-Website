@@ -9,8 +9,8 @@
  */
 
 // --- Imports ---
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion'; // For modal animations
+import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion'; // For modal animations
 import { FiX, FiGithub } from 'react-icons/fi'; // Feather Icons for close and GitHub buttons
 import './ProjectModal.css'; // Component-specific styles
 import { githubFetch } from '../lib/github';
@@ -30,6 +30,14 @@ const ProjectModal = ({ repo, onClose }) => {
     const [readmeHtml, setReadmeHtml] = useState('');
     // State to track the loading status of the README file.
     const [loading, setLoading] = useState(true);
+    // A native <dialog>: the browser handles Escape, traps focus, and returns
+    // it to the card afterwards. So close it with close(), never onClose directly.
+    const dialogRef = useRef(null);
+    const close = () => dialogRef.current.close();
+
+    useEffect(() => {
+        if (repo) dialogRef.current.showModal();
+    }, [repo]);
 
     // Effect to fetch the README file whenever the `repo` prop changes.
     useEffect(() => {
@@ -63,6 +71,14 @@ const ProjectModal = ({ repo, onClose }) => {
                     }
                 });
 
+                // Relative links (./LICENSE) belong to the repo, not this site.
+                doc.querySelectorAll('a[href]').forEach((link) => {
+                    const href = link.getAttribute('href');
+                    if (/^([a-z][a-z\d+.-]*:|\/\/|#)/i.test(href)) return;
+                    const defaultBranch = repo.default_branch || 'main';
+                    link.setAttribute('href', `${repo.html_url}/blob/${defaultBranch}/${href.replace(/^\.?\//, '')}`);
+                });
+
                 // Set the corrected HTML to the state.
                 setReadmeHtml(doc.body.innerHTML);
             } catch (err) {
@@ -81,62 +97,56 @@ const ProjectModal = ({ repo, onClose }) => {
     if (!repo) return null;
 
     return (
-        /*
-         * `AnimatePresence` is a Framer Motion component that enables exit animations
-         * for children that are removed from the React tree.
-         */
-        <AnimatePresence>
+        <motion.dialog
+            ref={dialogRef}
+            className="modal-backdrop"
+            aria-labelledby="project-modal-title"
+            onClose={onClose}
+            onClick={(e) => e.target === e.currentTarget && close()} // A click outside the content.
+            initial={{ opacity: 0 }} // Starts transparent
+            animate={{ opacity: 1 }} // Fades in
+        >
             <motion.div
-                className="modal-backdrop"
-                onClick={onClose}
-                initial={{ opacity: 0 }} // Starts transparent
-                animate={{ opacity: 1 }} // Fades in
-                exit={{ opacity: 0 }} // Fades out on close
+                className="modal-content"
+                initial={{ y: '-100vh' }} // Starts off-screen above
+                animate={{ y: 0 }} // Slides in from the top
+                transition={{ type: 'spring', stiffness: 120, damping: 20 }}
             >
-                <motion.div
-                    className="modal-content"
-                    onClick={(e) => e.stopPropagation()} // Prevents clicks inside the modal from closing it.
-                    initial={{ y: '-100vh' }} // Starts off-screen above
-                    animate={{ y: 0 }} // Slides in from the top
-                    exit={{ y: '100vh' }} // Slides out to the bottom on close
-                    transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+                {/* The close button at the top-right of the modal. */}
+                <button className="close-button" onClick={close} aria-label="Close">
+                    <FiX />
+                </button>
+                {/* Project title and description, sourced from the `repo` prop. */}
+                <h2 id="project-modal-title">{repo.name}</h2>
+                <p className="modal-description">{repo.description}</p>
+                {/* Link to the GitHub repository. */}
+                <a
+                    href={repo.html_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="github-link-button"
                 >
-                    {/* The close button at the top-right of the modal. */}
-                    <button className="close-button" onClick={onClose}>
-                        <FiX />
+                    <FiGithub /> View on GitHub
+                </a>
+                <hr />
+                {/* Container for the README content. */}
+                <div className="readme-content">
+                    {/* Conditional rendering: show loading message or the fetched content. */}
+                    {loading ? (
+                        <p>Loading README...</p>
+                    ) : (
+                        // `dangerouslySetInnerHTML` is used to render the raw HTML from the GitHub API.
+                        <div dangerouslySetInnerHTML={{ __html: readmeHtml }} />
+                    )}
+                </div>
+                {/* A footer for additional buttons. */}
+                <div className="modal-footer">
+                    <button className="close-button-bottom" onClick={close}>
+                        Close
                     </button>
-                    {/* Project title and description, sourced from the `repo` prop. */}
-                    <h2>{repo.name}</h2>
-                    <p className="modal-description">{repo.description}</p>
-                    {/* Link to the GitHub repository. */}
-                    <a
-                        href={repo.html_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="github-link-button"
-                    >
-                        <FiGithub /> View on GitHub
-                    </a>
-                    <hr />
-                    {/* Container for the README content. */}
-                    <div className="readme-content">
-                        {/* Conditional rendering: show loading message or the fetched content. */}
-                        {loading ? (
-                            <p>Loading README...</p>
-                        ) : (
-                            // `dangerouslySetInnerHTML` is used to render the raw HTML from the GitHub API.
-                            <div dangerouslySetInnerHTML={{ __html: readmeHtml }} />
-                        )}
-                    </div>
-                    {/* A footer for additional buttons. */}
-                    <div className="modal-footer">
-                        <button className="close-button-bottom" onClick={onClose}>
-                            Close
-                        </button>
-                    </div>
-                </motion.div>
+                </div>
             </motion.div>
-        </AnimatePresence>
+        </motion.dialog>
     );
 };
 

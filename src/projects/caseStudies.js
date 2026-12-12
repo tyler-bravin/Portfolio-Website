@@ -146,7 +146,7 @@ export const CASE_STUDIES = {
         facts: [
             ['role', 'Solo, full-stack'],
             ['backend', 'Java 21, Spring Boot 3'],
-            ['tests', '78 backend tests'],
+            ['tests', '84 backend tests'],
             ['status', 'Live'],
         ],
         stack: ['Java 21', 'Spring Boot', 'Redis', 'React 19', 'TypeScript', 'Vite', 'Docker', 'nginx', 'Coolify'],

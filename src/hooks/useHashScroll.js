@@ -17,7 +17,12 @@ const SETTLE_MS = 2500;
 
 export const useHashScroll = () => {
     useEffect(() => {
-        const id = decodeURIComponent(window.location.hash.slice(1));
+        let id = window.location.hash.slice(1);
+        try {
+            id = decodeURIComponent(id);
+        } catch {
+            /* malformed escapes (/#%): use it raw */
+        }
         if (!id) return undefined;
 
         const target = () => document.getElementById(id);

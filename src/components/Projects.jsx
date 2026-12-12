@@ -9,15 +9,13 @@
  */
 
 // --- Imports ---
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion'; // For scroll-triggered animations
 import { DiGitMerge } from 'react-icons/di'; // Icon for forks
 import { AiFillStar } from 'react-icons/ai'; // Icon for stars
 import { FiChevronLeft, FiChevronRight, FiGithub } from 'react-icons/fi'; // Scroller controls, fallback link
 import RepoLanguages from './RepoLanguages'; // A component to show repo languages
 import ProjectModal from './ProjectModal'; // The modal for detailed project views
-import "react-responsive-carousel/lib/styles/carousel.min.css"; // Carousel styles
-import { Carousel } from 'react-responsive-carousel'; // A library for image carousels
 import FeaturedProject from './FeaturedProject';
 import { useSnapScroller } from '../hooks/useSnapScroller';
 import './Readout.css';
@@ -35,6 +33,7 @@ const Projects = () => {
     // State to store the fetched repositories.
     const [repos, setRepos] = useState([]);
     const [forks, setForks] = useState([]);
+    const reposScroller = useSnapScroller();
     const forksScroller = useSnapScroller();
     // State to track if the data is currently being loaded.
     const [loading, setLoading] = useState(true);
@@ -42,33 +41,6 @@ const Projects = () => {
     const [failed, setFailed] = useState(false);
     // State to store the currently selected repository to display in the modal.
     const [selectedRepo, setSelectedRepo] = useState(null);
-    // Ref + edge state for the horizontal card scroller.
-    const scrollerRef = useRef(null);
-    const [atStart, setAtStart] = useState(true);
-    const [atEnd, setAtEnd] = useState(false);
-
-    // Track whether the scroller is at either edge (to disable arrows).
-    const updateEdges = useCallback(() => {
-        const el = scrollerRef.current;
-        if (!el) return;
-        setAtStart(el.scrollLeft <= 4);
-        setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
-    }, []);
-
-    useEffect(() => {
-        updateEdges();
-        window.addEventListener('resize', updateEdges);
-        return () => window.removeEventListener('resize', updateEdges);
-    }, [updateEdges, repos]);
-
-    // Scroll by one card (including the grid gap).
-    const scrollByCard = (dir) => {
-        const el = scrollerRef.current;
-        if (!el) return;
-        const card = el.querySelector('.project-card');
-        const step = card ? card.offsetWidth + 22 : el.clientWidth;
-        el.scrollBy({ left: dir * step, behavior: 'smooth' });
-    };
     // The GitHub username to fetch repositories for.
     const GITHUB_USERNAME = "tyler-bravin";
 
@@ -95,8 +67,8 @@ const Projects = () => {
                     })
                 ).then(setForks);
 
-                // Filter out forked repositories and take the first 6.
-                let reposData = allRepos.filter(repo => !repo.fork).slice(0, 6);
+                // Skip forks and the profile README repo (named after the user), then take the first 6.
+                let reposData = allRepos.filter(repo => !repo.fork && repo.name !== GITHUB_USERNAME).slice(0, 6);
 
                 // Use `Promise.all` to fetch READMEs and images for all repos in parallel.
                 const reposWithImages = await Promise.all(
@@ -104,7 +76,7 @@ const Projects = () => {
                         try {
                             // Fetch the README for each repository.
                             // Throws if the README can't be fetched - caught below,
-                            // falling back to an empty image array.
+                            // falling back to a card without an image.
                             const readmeHtml = await githubFetch(
                                 `https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}/readme`,
                                 { asHtml: true },
@@ -113,28 +85,19 @@ const Projects = () => {
                             // Parse with DOMParser: unlike innerHTML on a div, this
                             // does NOT eagerly fetch images with relative (broken) paths.
                             const doc = new DOMParser().parseFromString(readmeHtml, 'text/html');
-                            const images = doc.querySelectorAll('img');
 
-                            // Extract and correct image URLs from the README.
-                            const urls = Array.from(images)
-                                // Filter for images from a specific /assets folder
-                                .filter(img => {
-                                    const src = img.getAttribute('src');
-                                    // Checks for '/assets/' in the image path to filter out badges
-                                    return src && src.includes('/assets/');
-                                })
-                                // Map the remaining images to their corrected URLs
-                                .map(img => {
-                                    const src = img.getAttribute('src');
-                                    // If it's a relative URL, construct the full raw path
-                                    const defaultBranch = repo.default_branch || "main";
-                                    return `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${repo.name}/${defaultBranch}/${src.replace(/^\//, '')}`;
-                                });
+                            // The card shows the README's first screenshot. Those are
+                            // relative paths; badges are absolute URLs.
+                            const screenshot = Array.from(doc.querySelectorAll('img'))
+                                .map(img => img.getAttribute('src') || '')
+                                .find(src => /^(?!https?:).*\b(assets|screenshots)\//.test(src));
+                            const defaultBranch = repo.default_branch || "main";
+                            const imageUrl = screenshot
+                                && `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${repo.name}/${defaultBranch}/${screenshot.replace(/^\.?\//, '')}`;
 
-                            // Return the repository object with the new `imageUrls` array.
-                            return { ...repo, imageUrls: urls };
+                            return { ...repo, imageUrl };
                         } catch (error) {
-                            return { ...repo, imageUrls: [] };
+                            return repo;
                         }
                     })
                 );
@@ -184,27 +147,29 @@ const Projects = () => {
                     <>
                         <div className="projects-toolbar">
                             <p className="projects-subtitle">More from GitHub — pulled live, click a card for the full README.</p>
-                            <div className="scroller-controls" aria-hidden={repos.length < 2}>
-                                <button
-                                    className="scroller-btn"
-                                    onClick={() => scrollByCard(-1)}
-                                    disabled={atStart}
-                                    aria-label="Previous projects"
-                                >
-                                    <FiChevronLeft />
-                                </button>
-                                <button
-                                    className="scroller-btn"
-                                    onClick={() => scrollByCard(1)}
-                                    disabled={atEnd}
-                                    aria-label="Next projects"
-                                >
-                                    <FiChevronRight />
-                                </button>
-                            </div>
+                            {reposScroller.scrollable && (
+                                <div className="scroller-controls">
+                                    <button
+                                        className="scroller-btn"
+                                        onClick={() => reposScroller.scrollByItem(-1)}
+                                        disabled={reposScroller.atStart}
+                                        aria-label="Previous projects"
+                                    >
+                                        <FiChevronLeft />
+                                    </button>
+                                    <button
+                                        className="scroller-btn"
+                                        onClick={() => reposScroller.scrollByItem(1)}
+                                        disabled={reposScroller.atEnd}
+                                        aria-label="Next projects"
+                                    >
+                                        <FiChevronRight />
+                                    </button>
+                                </div>
+                            )}
                         </div>
                         {/* Horizontal scroll-snap carousel: swipe on touch, arrows on desktop. */}
-                        <div className="projects-grid" ref={scrollerRef} onScroll={updateEdges}>
+                        <div className="projects-grid" ref={reposScroller.ref}>
                             {/* Map through the fetched repositories to create a card for each. */}
                             {repos.map((repo, index) => (
                                 <motion.div
@@ -228,17 +193,8 @@ const Projects = () => {
                                     transition={{ duration: 0.5, delay: index * 0.1 }}
                                 >
                                     {/* Conditional rendering for the image section of the card. */}
-                                    {repo.imageUrls && repo.imageUrls.length > 0 ? (
-                                        // A carousel for projects with images.
-                                        <div onClick={(e) => e.stopPropagation()}>
-                                            <Carousel showThumbs={false} showStatus={false} infiniteLoop autoPlay swipeable={false} emulateTouch={false}>
-                                                {repo.imageUrls.map((url, i) => (
-                                                    <div key={i}>
-                                                        <img src={url} alt={`${repo.name} preview ${i + 1}`} className="project-image" />
-                                                    </div>
-                                                ))}
-                                            </Carousel>
-                                        </div>
+                                    {repo.imageUrl ? (
+                                        <img src={repo.imageUrl} alt={`${repo.name} preview`} className="project-image" loading="lazy" />
                                     ) : (
                                         // No images: a slim terminal title bar, like the site's other panels.
                                         <div className="project-titlebar" aria-hidden="true">

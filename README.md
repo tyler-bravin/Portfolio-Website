@@ -37,7 +37,6 @@ A personal portfolio website built with **React** and **Vite**, designed around 
 * **Animation**: `framer-motion`
 * **Icons**: `react-icons`
 * **API Integration**: GitHub REST API
-* **Other Libraries**: `react-responsive-carousel` for image slideshows
 
 ---
 

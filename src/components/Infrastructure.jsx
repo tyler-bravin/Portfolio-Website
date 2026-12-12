@@ -107,7 +107,7 @@ export const CASE_STUDIES = [
         title: 'Hardening the Apps',
         subtitle: 'Secrets, rate limits, least privilege',
         stack: ['nginx', 'Redis', 'Spring Boot', 'Docker', 'CSP'],
-        stat: { value: '78', label: 'Wordle backend tests' },
+        stat: { value: '84', label: 'Wordle backend tests' },
         problem:
             'Auditing my own public repos turned up real gaps: this site was set up to bake a GitHub token into its public JavaScript, Wordle let anyone create unlimited puzzles that each call an external API, my Discord bot’s container ran as root, and the sites sent almost no security headers.',
         built:

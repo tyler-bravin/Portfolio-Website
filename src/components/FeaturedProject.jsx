@@ -131,7 +131,7 @@ const FEATURED = [
             { key: 'scoring', note: 'Every guess is scored server-side; only per-letter feedback comes back, with duplicate letters handled like the real game.' },
             { key: 'state', note: 'Sessions and endless-mode shuffle bags live in Redis, so a game in progress survives a restart.' },
             { key: 'abuse', note: 'Per-IP rate limits counted in Redis, answering 429 with Retry-After; forwarded IPs only trusted from my own proxy.' },
-            { key: 'tests', note: '78 backend tests (JUnit 5), run in GitHub Actions alongside frontend lint and type checks.' },
+            { key: 'tests', note: '84 backend tests (JUnit 5), run in GitHub Actions alongside frontend lint and type checks.' },
         ],
         page: PROJECT_PAGES.wordle,
         links: (
